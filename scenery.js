@@ -57,6 +57,56 @@ export function buildScenery(world, path, half, theme) {
     ribbon(s * half, s * (half + 1.1), 0.05, i => i % 4 < 2 ? '#dc2626' : '#f8fafc');
   }
 
+  // Revêtement asphalte procédural : grain, micro-taches et usure intégrés à la texture.
+  const asphaltCanvas = document.createElement('canvas');
+  asphaltCanvas.width = asphaltCanvas.height = 512;
+  const ac = asphaltCanvas.getContext('2d'), pixels = ac.createImageData(512, 512);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const n0 = Math.random() * 34, n1 = Math.random() > 0.985 ? 34 : 0;
+    const v = 48 + n0 + n1;
+    pixels.data[i] = v * 0.92; pixels.data[i + 1] = v * 0.94; pixels.data[i + 2] = v; pixels.data[i + 3] = 255;
+  }
+  ac.putImageData(pixels, 0, 0);
+  for (let i = 0; i < 900; i++) {
+    const x = Math.random() * 512, y = Math.random() * 512, r = Math.random() * 1.8 + 0.3;
+    ac.fillStyle = Math.random() > 0.5 ? 'rgba(8,8,12,.24)' : 'rgba(210,210,220,.12)';
+    ac.beginPath(); ac.arc(x, y, r, 0, Math.PI * 2); ac.fill();
+  }
+  const asphaltMap = new THREE.CanvasTexture(asphaltCanvas);
+  asphaltMap.colorSpace = THREE.SRGBColorSpace;
+  asphaltMap.wrapS = asphaltMap.wrapT = THREE.RepeatWrapping;
+  asphaltMap.repeat.set(1, 10);
+  const roadPositions = [], roadUvs = [], roadIndices = [];
+  for (let i = 0; i < n; i++) {
+    const q = path[i], r = path[(i + 1) % n], a = offset(q, -half), b = offset(q, half), c = offset(r, -half), d = offset(r, half);
+    const base = roadPositions.length / 3;
+    roadPositions.push(a.x, 0.031, a.z, b.x, 0.031, b.z, c.x, 0.031, c.z, d.x, 0.031, d.z);
+    roadUvs.push(0, i / n * 10, 1, i / n * 10, 0, (i + 1) / n * 10, 1, (i + 1) / n * 10);
+    roadIndices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+  }
+  const roadGeo = new THREE.BufferGeometry();
+  roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(roadPositions, 3));
+  roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(roadUvs, 2));
+  roadGeo.setIndex(roadIndices); roadGeo.computeVertexNormals();
+  const roadSurface = new THREE.Mesh(roadGeo, new THREE.MeshStandardMaterial({ map: asphaltMap, roughness: 0.94, metalness: 0.02 }));
+  roadSurface.receiveShadow = true; world.add(roadSurface);
+
+  // Rochers et buissons instanciés pour donner de la profondeur aux bas-côtés.
+  const rockGeo = new THREE.DodecahedronGeometry(1, 0);
+  const rockMat = mat(theme === 3 ? '#9a5b43' : theme === 4 ? '#64748b' : '#77756d');
+  const rocks = new THREE.InstancedMesh(rockGeo, rockMat, 180), dummy = new THREE.Object3D();
+  let rockCount = 0;
+  for (let i = 0; i < n; i += 5) for (const side of [-1, 1]) {
+    const q = path[i], v = offset(q, side * (half + 7 + ((i * 17) % 19)));
+    if (!clear(v, half + 4)) continue;
+    const scale = 0.45 + ((i * 13) % 100) / 100 * 1.2;
+    dummy.position.set(v.x, scale * 0.48, v.z);
+    dummy.rotation.set((i % 7) * 0.08, i * 0.31, (i % 5) * 0.12);
+    dummy.scale.set(scale * 1.25, scale * 0.72, scale);
+    dummy.updateMatrix(); rocks.setMatrixAt(rockCount++, dummy.matrix);
+  }
+  rocks.count = rockCount; rocks.castShadow = true; rocks.receiveShadow = true; world.add(rocks);
+
   // Glissieres et poteaux instancies
   const spots = [];
   for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
