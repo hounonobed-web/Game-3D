@@ -12,9 +12,9 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 
 ## Conduite et simulation
 7. **Physique de drift avancée** — À améliorer : transfert de masse, adhérence et réglages par surface.
-8. **Suspensions visibles** — À faire.
-9. **Dégâts et réparations** — À faire.
-10. **Boîte manuelle** — À faire.
+8. **Suspensions visibles** — Partiel : mouvement de caisse lié au braquage et à la vitesse ; suspensions individuelles à modéliser.
+9. **Dégâts et réparations** — En cours : dégâts persistants après sortie de piste, perte de performances et réparation payante au garage ; carrosserie déformable à ajouter.
+10. **Boîte manuelle** — Base en place : sélection auto/manuelle, passages tactiles et touches Q/E ; étagement moteur et rapports à affiner.
 11. **Réglages et améliorations mécaniques** — Base en place : moteur, angle et pneus ; atelier plus complet à créer.
 12. **Frein à main** — Base en place : commande dédiée.
 13. **Commandes personnalisables** — À faire : déplacement, taille et sensibilité des commandes.
@@ -31,7 +31,7 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 20. **Multijoueur en ligne** — À concevoir avec serveur, comptes, synchronisation et anti-triche ; ne pas simuler hors ligne.
 21. **Championnat** — À faire.
 22. **Carrière** — Base en place : niveaux, argent, achats et exploits ; progression narrative à faire.
-23. **Entraînement** — À faire.
+23. **Entraînement** — En place : roulage libre sans compte à rebours, avec score et possibilité de quitter via pause.
 24. **Tandem** — Base en place : rival IA et score de proximité ; IA à perfectionner.
 25. **Défis quotidiens** — Base en place : bonus quotidien ; objectifs variés à ajouter.
 26. **Contre-la-montre** — À faire.
