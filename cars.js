@@ -1,0 +1,108 @@
+// Modeles de voitures originaux, construits a partir de profils extrudes.
+// THREE est charge par index.html.
+
+// hood : hauteur du capot ; deck : hauteur du coffre ; cab : [bas arriere, haut arriere, haut avant, bas avant]
+export const CARS = [
+  { name: 'Filante S', price: 0, max: 40, acc: 15, turn: 2.1, grip: 1.5, len: 4.4, hood: 0.98, deck: 1.08, roof: 1.62, cab: [-1.45, -0.7, 0.3, 0.95] },
+  { name: 'Taureau R', price: 1500, max: 45, acc: 17, turn: 1.95, grip: 1.25, len: 4.8, hood: 1.08, deck: 1.12, roof: 1.75, cab: [-1.4, -1.0, 0.45, 1.05] },
+  { name: 'Guêpe 86', price: 3000, max: 39, acc: 17, turn: 2.4, grip: 1.9, len: 4.0, hood: 0.98, deck: 1.05, roof: 1.68, cab: [-1.88, -1.55, 0.2, 0.85] },
+  { name: 'Samouraï RX', price: 6000, max: 48, acc: 19, turn: 2.25, grip: 1.6, len: 4.5, hood: 0.9, deck: 1.1, roof: 1.52, cab: [-1.6, -0.55, 0.15, 1.05] },
+  { name: 'Dragon GT', price: 10000, max: 53, acc: 22, turn: 2.2, grip: 1.45, len: 4.7, hood: 1.02, deck: 1.14, roof: 1.62, cab: [-1.75, -0.8, 0.2, 0.9] },
+  { name: 'Vortex GT-R', price: 16000, max: 57, acc: 24, turn: 2.45, grip: 1.55, len: 4.6, hood: 0.94, deck: 1.1, roof: 1.58, cab: [-1.62, -0.72, 0.22, 1.0] }
+];
+
+const gloss = c => new THREE.MeshPhongMaterial({ color: c, shininess: 110, specular: '#999999' });
+const flat = c => new THREE.MeshBasicMaterial({ color: c });
+function box(parent, w, h, d, m, x, y, z) {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o;
+}
+function extrude(parent, shape, depth, m) {
+  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.09, bevelSegments: 2, curveSegments: 10 });
+  const o = new THREE.Mesh(geo, m);
+  o.position.z = -depth / 2; o.castShadow = true; parent.add(o); return o;
+}
+
+export function makeCar(o) {
+  const s = CARS[o.type], L = s.len, ax = L * 0.31;
+  const root = new THREE.Group(), body = new THREE.Group();
+  root.add(body);
+  const paint = gloss(o.color), dark = gloss('#0f172a'), black = gloss('#0b0b0d'), rim = gloss(o.rim);
+
+  const b = new THREE.Shape();
+  b.moveTo(-L / 2, 0.34);
+  for (const x of [-ax, ax]) { b.lineTo(x - 0.53, 0.34); b.absarc(x, 0.43, 0.53, Math.PI, 0, true); b.lineTo(x + 0.53, 0.34); }
+  b.lineTo(L / 2 - 0.05, 0.34); b.lineTo(L / 2, 0.68); b.lineTo(L / 2 - 0.35, 0.84);
+  b.lineTo(s.cab[3], s.hood); b.lineTo(s.cab[0], s.deck); b.lineTo(-L / 2, s.deck - 0.05);
+  b.closePath();
+  extrude(body, b, 1.66, paint);
+
+  const [r0, r1, f1, f0] = s.cab, base = Math.min(s.hood, s.deck);
+  const c = new THREE.Shape();
+  c.moveTo(r0, base); c.lineTo(r1, s.roof); c.lineTo(f1, s.roof); c.lineTo(f0, base); c.closePath();
+  extrude(body, c, 1.42, dark);
+  box(body, f1 - r1 + 0.12, 0.1, 1.6, paint, (r1 + f1) / 2, s.roof + 0.05, 0);
+  for (const z of [-0.79, 0.79]) box(body, 0.1, s.roof - base, 0.05, paint, (r1 + f1) / 2 - 0.2, (s.roof + base) / 2, z);
+
+  // Phares, feux, calandre, plaques, retroviseurs, echappements
+  box(body, 0.1, 0.22, 1.1, black, L / 2 + 0.03, 0.52, 0);
+  box(body, 0.3, 0.1, 1.95, black, L / 2 - 0.08, 0.32, 0);
+  box(body, 0.3, 0.14, 1.9, black, -L / 2 + 0.08, 0.36, 0);
+  for (const z of [-0.62, 0.62]) {
+    box(body, 0.14, 0.13, 0.44, flat('#fef9c3'), L / 2 - 0.06, 0.72, z);
+    box(body, 0.08, 0.18, 0.5, flat('#ff1f1f'), -L / 2 - 0.07, s.deck - 0.28, z);
+    box(body, 0.2, 0.15, 0.26, paint, f0 - 0.15, s.hood + 0.16, z * 1.7);
+  }
+  box(body, 0.04, 0.2, 0.5, flat('#f8fafc'), -L / 2 - 0.08, 0.6, 0);
+  for (const z of [-0.6, -0.36]) {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.35, 10), gloss('#9ca3af'));
+    pipe.rotation.z = Math.PI / 2; pipe.position.set(-L / 2 - 0.08, 0.36, z); body.add(pipe);
+  }
+
+  if (o.livery === 1) {
+    const white = gloss(o.color === '#f1f5f9' ? '#111827' : '#f8fafc');
+    for (const z of [-0.26, 0.26]) {
+      box(body, f1 - r1 + 0.1, 0.02, 0.22, white, (r1 + f1) / 2, s.roof + 0.11, z);
+      const hood = box(body, L / 2 - 0.35 - f0, 0.02, 0.22, white, (f0 + L / 2 - 0.35) / 2, (s.hood + 0.84) / 2 + 0.085, z);
+      hood.rotation.z = Math.atan2(0.84 - s.hood, L / 2 - 0.35 - f0);
+    }
+  }
+  if (o.livery === 2) for (const z of [-0.93, 0.93]) {
+    box(body, L * 0.3, 0.14, 0.02, flat('#f8fafc'), -0.1, 0.68, z);
+    box(body, L * 0.24, 0.07, 0.02, flat('#f97316'), 0.15, 0.54, z);
+  }
+
+  if (o.wide) {
+    for (const x of [-ax, ax]) for (const z of [-0.94, 0.94]) {
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.11, 8, 14, Math.PI), paint);
+      arch.position.set(x, 0.43, z); body.add(arch);
+    }
+    for (const z of [-0.95, 0.95]) box(body, ax * 2 - 1.15, 0.16, 0.2, black, 0, 0.33, z);
+    box(body, 0.4, 0.06, 2.2, black, L / 2 - 0.05, 0.25, 0);
+  }
+  if (o.wing === 1) box(body, 0.4, 0.12, 1.7, paint, -L / 2 + 0.18, s.deck + 0.08, 0);
+  if (o.wing === 2) {
+    box(body, 0.6, 0.08, 2.15, black, -L / 2 + 0.1, s.deck + 0.55, 0);
+    for (const z of [-1.08, 1.08]) box(body, 0.66, 0.3, 0.06, paint, -L / 2 + 0.1, s.deck + 0.55, z);
+    for (const z of [-0.6, 0.6]) box(body, 0.14, 0.55, 0.09, black, -L / 2 + 0.2, s.deck + 0.27, z);
+  }
+
+  const wheels = [], half = o.wide ? 1.05 : 0.93;
+  for (const x of [ax, -ax]) for (const side of [1, -1]) {
+    const pivot = new THREE.Group(), roll = new THREE.Group();
+    pivot.position.set(x, 0.43, side * half);
+    pivot.rotation.x = side * -0.06;
+    const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.32, 22), black);
+    tire.rotation.x = Math.PI / 2; tire.castShadow = true; roll.add(tire);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.035, 8, 22), rim);
+    lip.position.z = side * 0.17; roll.add(lip);
+    for (let i = 0; i < 6; i++) {
+      const spoke = box(roll, 0.07, 0.28, 0.04, rim, 0, 0, side * 0.17);
+      spoke.geometry.translate(0, 0.13, 0); spoke.rotation.z = i * Math.PI / 3;
+    }
+    pivot.add(roll); root.add(pivot);
+    wheels.push({ pivot, roll, front: x > 0 });
+  }
+  root.userData = { wheels, body };
+  return root;
+}
