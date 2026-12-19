@@ -24,7 +24,7 @@ const WEATHER = [
 ];
 
 let cfg, mode, state = 'menu';
-let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, manual: false, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D' };
+let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, manual: false, practice: false, damage: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D' };
 let path = [], clips = [], car, rival, mine, other, world, smoke = [], skid, skidN = 0, skidCount = 0;
 let score = 0, combo = 0, mult = 1, grace = 0, time = 0, wait = 0, flash = '', flashT = 0, top = [], near2 = false, shake = 0, nitro = 100;
 let stats, result, buttons = [], last = 0, raf = 0, drag = -1, bound = false, camA = 0, spin = 0, audio = null, puffI = 0, rainMesh = null, rainDrops = [];
@@ -198,7 +198,7 @@ function startRace() {
   if (!sel.owned.includes(sel.car)) return;
   initAudio(); buildWorld(); buildCars();
   const a = path[0];
-  car = { x: a.x, z: a.z, a: a.a, vx: 0, vz: 0, yaw: 0, slip: 0, drifting: false, wall: 0, last: null, gear: 1, rpm: 0, roll: 0 };
+  car = { x: a.x, z: a.z, a: a.a, vx: 0, vz: 0, yaw: 0, slip: 0, drifting: false, wall: 0, last: null, gear: 1, rpm: 0, roll: 0, damage: sel.damage || 0 };
   rival = { u: 14, x: path[14].x, z: path[14].z, a: path[14].a, ang: 0 };
   other.visible = sel.tandem;
   stats = { angle: 0, speed: 0, chain: 0, drift: 0, tandem: 0 };
@@ -301,7 +301,8 @@ function update(dt) {
     return;
   }
   const s = CARS[sel.car], up = sel.up;
-  const acc = s.acc * cfg.power * (1 + up.moteur * 0.13), max = s.max * cfg.power * (1 + up.moteur * 0.07);
+  const condition = Math.max(0.55, 1 - (car.damage || 0) * 0.004);
+  const acc = s.acc * cfg.power * (1 + up.moteur * 0.13) * condition, max = s.max * cfg.power * (1 + up.moteur * 0.07) * condition;
   const turn = s.turn * (1 + up.angle * 0.08), weatherGrip = (sel.weather || 0) === 1 ? 0.76 : (sel.weather || 0) === 2 ? 0.9 : 1, grip = s.grip * (1 + up.pneus * 0.08) * weatherGrip, lock = 0.75 + up.angle * 0.13;
   const steer = ((held('right') || keys.ArrowRight) ? 1 : 0) - ((held('left') || keys.ArrowLeft) ? 1 : 0);
   const gas = held('gas') || keys.ArrowUp, brake = held('brake') || keys.ArrowDown, hand = held('hand') || keys[' '], boost = held('boost') || keys.Shift;
@@ -348,7 +349,7 @@ function update(dt) {
     car.x = near.x + nx * limit; car.z = near.z + nz * limit;
     const out = car.vx * nx + car.vz * nz;
     if (out > 0) { car.vx -= nx * out * 1.3; car.vz -= nz * out * 1.3; }
-    if (out > 7 && car.wall <= 0) { car.vx *= 0.65; car.vz *= 0.65; car.wall = 0.7; lose(); }
+    if (out > 7 && car.wall <= 0) { car.vx *= 0.65; car.vz *= 0.65; car.wall = 0.7; car.damage = Math.min(100, (car.damage || 0) + Math.min(24, Math.round(out * 1.2))); sel.damage = car.damage; save(); lose(); }
   }
 
   near2 = false;
@@ -406,8 +407,8 @@ function update(dt) {
   if (car.gear > prev) window.lib.haptics.play({ intensity: 0.4, sharpness: 0.4 });
   sound(car.rpm, true, sliding ? 0.09 : 0);
   follow3d(speed, dt);
-  flashT -= dt; time -= dt;
-  if (time <= 0) finish();
+  flashT -= dt;
+  if (!sel.practice) { time -= dt; if (time <= 0) finish(); }
 }
 
 function pose(obj, x, z, a, wheel, v, dt) {
@@ -440,7 +441,7 @@ const EN = {
   'Série': 'Stock', 'Gros turbo': 'Big turbo', 'Swap 6 cyl.': '6-cyl swap', 'Rue': 'Street', 'Compétition': 'Competition',
   'MAIN': 'E-BRAKE', 'FREIN': 'BRAKE', 'GAZ': 'GAS', 'PARTEZ !': 'GO!', 'COMBO PERDU': 'COMBO LOST', 'CORDE +300': 'CLIP +300', 'TANDEM x2': 'TANDEM x2',
   'NOTE DES JUGES': 'JUDGES SCORE', 'Angle': 'Angle', 'Fluidité': 'Flow', 'Proximité': 'Proximity',
-  'Difficulté': 'Difficulty', 'Classique': 'Classic', 'Expert': 'Expert', 'Circuit': 'Track', 'BOÎTE : AUTO': 'GEARBOX: AUTO', 'BOÎTE : MANUELLE': 'GEARBOX: MANUAL', 'MÉTÉO : SEC': 'WEATHER: CLEAR', 'MÉTÉO : PLUIE': 'WEATHER: RAIN', 'MÉTÉO : BRUME': 'WEATHER: FOG', 'MÉTÉO : NUIT': 'WEATHER: NIGHT',
+  'Difficulté': 'Difficulty', 'Classique': 'Classic', 'Expert': 'Expert', 'Circuit': 'Track', 'BOÎTE : AUTO': 'GEARBOX: AUTO', 'BOÎTE : MANUELLE': 'GEARBOX: MANUAL', 'MODE : CARRIÈRE': 'MODE: CAREER', 'MODE : ENTRAÎNEMENT': 'MODE: PRACTICE', 'DÉGÂTS': 'DAMAGE', 'RÉPARER ': 'REPAIR ', 'MÉTÉO : SEC': 'WEATHER: CLEAR', 'MÉTÉO : PLUIE': 'WEATHER: RAIN', 'MÉTÉO : BRUME': 'WEATHER: FOG', 'MÉTÉO : NUIT': 'WEATHER: NIGHT',
   'ACHETER ': 'BUY ', 'Record': 'Best', 'Réglages': 'Settings', 'Durée (s)': 'Duration (s)',
   'Largeur de route': 'Road width', 'Tandem': 'Tandem', 'Solo': 'Solo', 'MAX': 'MAX',
   'Moteur : ': 'Engine: ', 'Kit angle : ': 'Angle kit: ', 'Pneus : ': 'Tires: ',
@@ -498,7 +499,11 @@ function control(id, x, y, w, h, kind, label, active) {
 function drawPlay() {
   panel(24, 24, 260, 90, 'rgba(0,0,0,.58)');
   text(String(score), 154, 70, 52);
-  text(String(Math.max(0, Math.ceil(time))), 360, 70, 60, time < 10 ? '#f87171' : '#fff');
+  text(sel.practice ? (sel.lang === 'en' ? 'FREE' : 'LIBRE') : String(Math.max(0, Math.ceil(time))), 360, 70, 60, !sel.practice && time < 10 ? '#f87171' : '#fff');
+  if ((car.damage || 0) > 0) {
+    text((sel.lang === 'en' ? 'DAMAGE' : 'DÉGÂTS') + ' ' + Math.round(car.damage) + '%', 160, 145, 23, '#fca5a5');
+    panel(55, 165, 210, 13, '#334155', 7); panel(55, 165, 210 * car.damage / 100, 13, '#ef4444', 7);
+  }
   btn('view', 40, 850, 90, 80, '🎥', DARK, 36, () => { sel.view = (sel.view + 1) % VIEWS.length; });
   if (sel.manual) {
     btn('shiftUp', 250, 850, 92, 76, '▲', '#0f766e', 42, () => { car.gear = Math.min(6, car.gear + 1); window.lib.haptics.play('tap'); });
@@ -555,6 +560,14 @@ function drawMenu() {
   btn('share', 470, 250, 230, 70, 'PARTAGER', '#0e7490', 25, () => { try { window.lib.share?.({ title: 'Roi du Drift', description: sel.lang === 'en' ? 'Enter the championship and become the drift king!' : 'Entre dans le championnat et deviens le roi du drift !', text: sel.lang === 'en' ? 'Play Roi du Drift!' : 'Découvre Roi du Drift !' }); } catch (e) { say(sel.lang === 'en' ? 'SHARING UNAVAILABLE' : 'PARTAGE INDISPONIBLE'); } });
   btn('difficulty', 210, 350, 300, 76, 'Difficulté : ' + (sel.difficulty ? 'Expert' : 'Classique'), '#334155', 30, () => { sel.difficulty = sel.difficulty ? 0 : 1; save(); });
   btn('gearMode', 210, 535, 300, 68, (sel.lang === 'en' ? 'GEARBOX: ' : 'BOÎTE : ') + (sel.manual ? (sel.lang === 'en' ? 'MANUAL' : 'MANUELLE') : (sel.lang === 'en' ? 'AUTO' : 'AUTO')), '#475569', 27, () => { sel.manual = !sel.manual; save(); });
+  btn('practice', 210, 620, 300, 68, (sel.lang === 'en' ? 'MODE: ' : 'MODE : ') + (sel.practice ? (sel.lang === 'en' ? 'PRACTICE' : 'ENTRAÎNEMENT') : (sel.lang === 'en' ? 'CAREER' : 'CARRIÈRE')), '#0369a1', 25, () => { sel.practice = !sel.practice; save(); });
+  if ((sel.damage || 0) > 0) {
+    const repairCost = Math.ceil(sel.damage / 20) * 250;
+    btn('repair', 210, 705, 300, 62, (sel.lang === 'en' ? 'REPAIR ' : 'RÉPARER ') + repairCost + ' 🪙', sel.cash >= repairCost ? '#b91c1c' : '#475569', 25, () => {
+      if (sel.cash >= repairCost) { sel.cash -= repairCost; sel.damage = 0; save(); say(sel.lang === 'en' ? 'CAR REPAIRED' : 'VOITURE RÉPARÉE'); }
+      else say(sel.lang === 'en' ? 'NOT ENOUGH COINS' : 'PAS ASSEZ DE PIÈCES');
+    });
+  }
   btn('weather', 210, 445, 300, 68, (sel.lang === 'en' ? 'WEATHER: ' : 'MÉTÉO : ') + (sel.lang === 'en' ? ['CLEAR','RAIN','FOG','NIGHT'][sel.weather || 0] : ['SEC','PLUIE','BRUME','NUIT'][sel.weather || 0]), '#0f766e', 27, () => { sel.weather = ((sel.weather || 0) + 1) % WEATHER.length; buildWorld(); save(); });
   const owned = sel.owned.includes(sel.car), spec = CARS[sel.car];
   btn('prev', 30, 800, 100, 100, '◀', DARK, 40, change(() => sel.car = (sel.car + CARS.length - 1) % CARS.length));
