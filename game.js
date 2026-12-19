@@ -15,7 +15,7 @@ const UPGRADES = [
   { key: 'angle', name: 'Kit angle', steps: ['Série', '45°', '55°', '65°'], price: 600 },
   { key: 'pneus', name: 'Pneus', steps: ['Rue', 'Semi', 'Sport', 'Compétition'], price: 500 }
 ];
-const VIEWS = [{ back: 11.5, y: 5.4 }, { back: 8, y: 3.2 }, { back: 19, y: 12 }, { back: 4.8, y: 2.35 }];
+const VIEWS = [{ back: 11.5, y: 5.4 }, { back: 8, y: 3.2 }, { back: 19, y: 12 }, { back: 4.8, y: 2.35 }, { back: 0.35, y: 1.32, cockpit: true }];
 const WEATHER = [
   { name: 'SEC', sky: null, fog: null, fogNear: 100, fogFar: 340, sun: 1, hemi: 1, exposure: 1.12 },
   { name: 'PLUIE', sky: '#526579', fog: '#64748b', fogNear: 24, fogFar: 190, sun: 0.62, hemi: 0.8, exposure: 0.92 },
@@ -306,8 +306,8 @@ function follow3d(speed, dt) {
   const back = v.back + speed * 0.07;
   shake = Math.max(0, shake - dt * 2);
   camera.position.set(car.x - Math.cos(camA) * back + (Math.random() - 0.5) * shake, v.y + (Math.random() - 0.5) * shake, car.z - Math.sin(camA) * back);
-  camera.lookAt(car.x + Math.cos(camA) * 5, 0.8, car.z + Math.sin(camA) * 5);
-  camera.fov = 62 + speed * 0.22; camera.updateProjectionMatrix();
+  camera.lookAt(car.x + Math.cos(camA) * (v.cockpit ? 10 : 5), v.cockpit ? 1.12 : 0.8, car.z + Math.sin(camA) * (v.cockpit ? 10 : 5));
+  camera.fov = v.cockpit ? 76 : 62 + speed * 0.22; camera.updateProjectionMatrix();
   follow(car.x, car.z);
 }
 
