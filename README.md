@@ -26,3 +26,8 @@ Le premier APK produit est un APK debug destiné aux essais. Une version de publ
 - Garage, carrière, rival tandem, score des juges, améliorations et classements locaux.
 - Commandes tactiles et clavier, français / anglais.
 - Sauvegarde locale sur l'appareil.
+
+
+## Conduite avancée (mise à jour)
+- Boîte automatique ou manuelle sélectionnable avant la course ; commandes tactiles de passage de rapports et touches Q/E sur clavier.
+- Mouvement visuel de caisse lié à l'angle de braquage et à la vitesse.
