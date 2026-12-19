@@ -28,7 +28,7 @@ let cycleTime = 0;
 
 let cfg, mode, state = 'menu';
 let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, manual: false, practice: false, timeTrial: false, championship: false, champRound: 0, champPoints: 0, timeTrialRecords: [], damage: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D', graphics: 1, soundOn: true };
-let path = [], clips = [], car, rival, mine, other, world, smoke = [], skid, skidN = 0, skidCount = 0;
+let path = [], pathBounds = null, clips = [], car, rival, mine, other, world, smoke = [], skid, skidN = 0, skidCount = 0;
 let score = 0, combo = 0, mult = 1, grace = 0, time = 0, wait = 0, flash = '', flashT = 0, top = [], near2 = false, shake = 0, nitro = 100;
 let stats, result, buttons = [], last = 0, raf = 0, drag = -1, bound = false, camA = 0, spin = 0, audio = null, puffI = 0, rainMesh = null, rainDrops = [];
 let tt = { elapsed: 0, lap: 1, prevIndex: 0, bestLap: 0, lastLap: 0, started: false };
@@ -95,6 +95,14 @@ function buildPath() {
     q.len = Math.hypot(c.x - q.x, c.z - q.z) || 0.1;
   });
   path.forEach((q, i) => q.curve = wrap(path[(i + 8) % len].a - path[(i - 8 + len) % len].a));
+  // Les limites du circuit sont calculées une seule fois, pas à chaque image du HUD.
+  pathBounds = path.reduce((bounds, q) => ({
+    minX: Math.min(bounds.minX, q.x),
+    maxX: Math.max(bounds.maxX, q.x),
+    minZ: Math.min(bounds.minZ, q.z),
+    maxZ: Math.max(bounds.maxZ, q.z)
+  }), { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity });
+  pathBounds.span = Math.max(pathBounds.maxX - pathBounds.minX, pathBounds.maxZ - pathBounds.minZ, 1);
 }
 
 function buildWorld() {
@@ -607,9 +615,9 @@ function drawPlay() {
   }
   btn('pause', 40, 750, 90, 70, 'Ⅱ', '#334155', 42, () => { state = 'pause'; sound(0, false, 0); window.lib.haptics.stop(); });
   panel(526, 1080, 170, 170, 'rgba(0,0,0,.45)');
-  const xs = path.map(p => p.x), zs = path.map(p => p.z);
-  const x0 = Math.min(...xs), z0 = Math.min(...zs), k = 140 / Math.max(Math.max(...xs) - x0, Math.max(...zs) - z0);
-  const map = q => [541 + (q.x - x0) * k, 1095 + (q.z - z0) * k];
+  const bounds = pathBounds;
+  const k = 140 / (bounds?.span || 1);
+  const map = q => [541 + (q.x - (bounds?.minX || 0)) * k, 1095 + (q.z - (bounds?.minZ || 0)) * k];
   g.beginPath(); path.forEach(q => g.lineTo(...map(q))); g.closePath();
   g.lineWidth = 6; g.strokeStyle = '#cbd5e1'; g.stroke();
   for (const [q, col] of [[rival, sel.tandem && '#f97316'], [car, '#22d3ee']]) if (col) {
