@@ -24,7 +24,7 @@ const WEATHER = [
 ];
 
 let cfg, mode, state = 'menu';
-let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, manual: false, practice: false, damage: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D' };
+let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, manual: false, practice: false, championship: false, champRound: 0, champPoints: 0, damage: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D' };
 let path = [], clips = [], car, rival, mine, other, world, smoke = [], skid, skidN = 0, skidCount = 0;
 let score = 0, combo = 0, mult = 1, grace = 0, time = 0, wait = 0, flash = '', flashT = 0, top = [], near2 = false, shake = 0, nitro = 100;
 let stats, result, buttons = [], last = 0, raf = 0, drag = -1, bound = false, camA = 0, spin = 0, audio = null, puffI = 0, rainMesh = null, rainDrops = [];
@@ -261,7 +261,19 @@ async function finish() {
   sel.dailyDate = todayKey;
   if (dailyBonus) sel.dailyDone = true;
   const cash = Math.floor(score / 12) + (sel.difficulty ? 220 : 100) + (rank === 'S' ? 180 : rank === 'A' ? 90 : 0) + achievementCash + dailyBonus;
-  result = { cash, marks, rank, unlocked, dailyBonus };
+  let championship = null;
+  if (sel.championship) {
+    const points = ({ S: 12, A: 9, B: 7, C: 4, D: 2 })[rank] || 0;
+    sel.champRound = (sel.champRound || 0) + 1;
+    sel.champPoints = (sel.champPoints || 0) + points;
+    championship = { round: sel.champRound, points: sel.champPoints, gained: points, completed: sel.champRound >= 5, reward: 0 };
+    if (championship.completed) {
+      championship.reward = 1000 + sel.champPoints * 25;
+      sel.cash += championship.reward;
+      sel.champRound = 0; sel.champPoints = 0;
+    }
+  }
+  result = { cash, marks, rank, unlocked, dailyBonus, championship };
   sel.cash += cash;
   sel.races = (sel.races || 0) + 1;
   if (!Array.isArray(sel.best)) sel.best = [0, 0, 0, 0, 0];
@@ -441,7 +453,7 @@ const EN = {
   'Série': 'Stock', 'Gros turbo': 'Big turbo', 'Swap 6 cyl.': '6-cyl swap', 'Rue': 'Street', 'Compétition': 'Competition',
   'MAIN': 'E-BRAKE', 'FREIN': 'BRAKE', 'GAZ': 'GAS', 'PARTEZ !': 'GO!', 'COMBO PERDU': 'COMBO LOST', 'CORDE +300': 'CLIP +300', 'TANDEM x2': 'TANDEM x2',
   'NOTE DES JUGES': 'JUDGES SCORE', 'Angle': 'Angle', 'Fluidité': 'Flow', 'Proximité': 'Proximity',
-  'Difficulté': 'Difficulty', 'Classique': 'Classic', 'Expert': 'Expert', 'Circuit': 'Track', 'BOÎTE : AUTO': 'GEARBOX: AUTO', 'BOÎTE : MANUELLE': 'GEARBOX: MANUAL', 'MODE : CARRIÈRE': 'MODE: CAREER', 'MODE : ENTRAÎNEMENT': 'MODE: PRACTICE', 'DÉGÂTS': 'DAMAGE', 'RÉPARER ': 'REPAIR ', 'MÉTÉO : SEC': 'WEATHER: CLEAR', 'MÉTÉO : PLUIE': 'WEATHER: RAIN', 'MÉTÉO : BRUME': 'WEATHER: FOG', 'MÉTÉO : NUIT': 'WEATHER: NIGHT',
+  'Difficulté': 'Difficulty', 'Classique': 'Classic', 'Expert': 'Expert', 'Circuit': 'Track', 'BOÎTE : AUTO': 'GEARBOX: AUTO', 'BOÎTE : MANUELLE': 'GEARBOX: MANUAL', 'MODE : CARRIÈRE': 'MODE: CAREER', 'MODE : ENTRAÎNEMENT': 'MODE: PRACTICE', 'CHAMPIONNAT : OFF': 'CHAMPIONSHIP: OFF', 'CHAMPIONNAT : ON': 'CHAMPIONSHIP: ON', 'DÉGÂTS': 'DAMAGE', 'RÉPARER ': 'REPAIR ', 'MÉTÉO : SEC': 'WEATHER: CLEAR', 'MÉTÉO : PLUIE': 'WEATHER: RAIN', 'MÉTÉO : BRUME': 'WEATHER: FOG', 'MÉTÉO : NUIT': 'WEATHER: NIGHT',
   'ACHETER ': 'BUY ', 'Record': 'Best', 'Réglages': 'Settings', 'Durée (s)': 'Duration (s)',
   'Largeur de route': 'Road width', 'Tandem': 'Tandem', 'Solo': 'Solo', 'MAX': 'MAX',
   'Moteur : ': 'Engine: ', 'Kit angle : ': 'Angle kit: ', 'Pneus : ': 'Tires: ',
@@ -560,10 +572,11 @@ function drawMenu() {
   btn('share', 470, 250, 230, 70, 'PARTAGER', '#0e7490', 25, () => { try { window.lib.share?.({ title: 'Roi du Drift', description: sel.lang === 'en' ? 'Enter the championship and become the drift king!' : 'Entre dans le championnat et deviens le roi du drift !', text: sel.lang === 'en' ? 'Play Roi du Drift!' : 'Découvre Roi du Drift !' }); } catch (e) { say(sel.lang === 'en' ? 'SHARING UNAVAILABLE' : 'PARTAGE INDISPONIBLE'); } });
   btn('difficulty', 210, 350, 300, 76, 'Difficulté : ' + (sel.difficulty ? 'Expert' : 'Classique'), '#334155', 30, () => { sel.difficulty = sel.difficulty ? 0 : 1; save(); });
   btn('gearMode', 210, 535, 300, 68, (sel.lang === 'en' ? 'GEARBOX: ' : 'BOÎTE : ') + (sel.manual ? (sel.lang === 'en' ? 'MANUAL' : 'MANUELLE') : (sel.lang === 'en' ? 'AUTO' : 'AUTO')), '#475569', 27, () => { sel.manual = !sel.manual; save(); });
-  btn('practice', 210, 620, 300, 68, (sel.lang === 'en' ? 'MODE: ' : 'MODE : ') + (sel.practice ? (sel.lang === 'en' ? 'PRACTICE' : 'ENTRAÎNEMENT') : (sel.lang === 'en' ? 'CAREER' : 'CARRIÈRE')), '#0369a1', 25, () => { sel.practice = !sel.practice; save(); });
+  btn('practice', 210, 620, 300, 68, (sel.lang === 'en' ? 'MODE: ' : 'MODE : ') + (sel.practice ? (sel.lang === 'en' ? 'PRACTICE' : 'ENTRAÎNEMENT') : (sel.lang === 'en' ? 'CAREER' : 'CARRIÈRE')), '#0369a1', 25, () => { sel.practice = !sel.practice; if (sel.practice) sel.championship = false; save(); });
+  btn('championship', 210, 700, 300, 62, (sel.lang === 'en' ? 'CHAMPIONSHIP: ' : 'CHAMPIONNAT : ') + (sel.championship ? 'ON' : 'OFF'), '#7c2d12', 24, () => { sel.championship = !sel.championship; if (sel.championship) sel.practice = false; if (!sel.championship) { sel.champRound = 0; sel.champPoints = 0; } save(); });
   if ((sel.damage || 0) > 0) {
     const repairCost = Math.ceil(sel.damage / 20) * 250;
-    btn('repair', 210, 705, 300, 62, (sel.lang === 'en' ? 'REPAIR ' : 'RÉPARER ') + repairCost + ' 🪙', sel.cash >= repairCost ? '#b91c1c' : '#475569', 25, () => {
+    btn('repair', 210, 770, 300, 54, (sel.lang === 'en' ? 'REPAIR ' : 'RÉPARER ') + repairCost + ' 🪙', sel.cash >= repairCost ? '#b91c1c' : '#475569', 25, () => {
       if (sel.cash >= repairCost) { sel.cash -= repairCost; sel.damage = 0; save(); say(sel.lang === 'en' ? 'CAR REPAIRED' : 'VOITURE RÉPARÉE'); }
       else say(sel.lang === 'en' ? 'NOT ENOUGH COINS' : 'PAS ASSEZ DE PIÈCES');
     });
@@ -658,7 +671,19 @@ function drawEnd() {
     text((i + 1) + '. ' + String(e.username).slice(0, 16), 112, y, 26, '#fff', 'left');
     text(String(e.score), 608, y, 26, '#facc15', 'right');
   });
-  btn('again', 140, 1000, 440, 120, 'REJOUER', '#ea580c', 52, startRace);
+  if (result.championship) {
+    const c = result.championship;
+    text((sel.lang === 'en' ? 'CHAMPIONSHIP' : 'CHAMPIONNAT') + ' • ' + (c.completed ? (sel.lang === 'en' ? 'FINISHED!' : 'TERMINÉ !') : (sel.lang === 'en' ? 'ROUND ' : 'MANCHE ') + c.round + '/5') + ' • +' + c.gained + ' pts', W / 2, 945, 27, '#facc15');
+    if (c.completed) text((sel.lang === 'en' ? 'CHAMPION BONUS' : 'BONUS CHAMPION') + ' +' + c.reward + ' 🪙', W / 2, 975, 24, '#4ade80');
+  }
+  btn('again', 140, 1000, 440, 120, 'REJOUER', '#ea580c', 52, () => {
+    if (sel.championship) {
+      if (result.championship?.completed) { sel.champRound = 0; sel.champPoints = 0; }
+      else if ((sel.champRound || 0) > 0) { sel.track = (sel.track + 1) % cfg.tracks.length; buildWorld(); }
+      save();
+    }
+    startRace();
+  });
   btn('menu', 140, 1140, 440, 100, 'GARAGE', '#334155', 44, () => { state = 'menu'; });
 }
 
