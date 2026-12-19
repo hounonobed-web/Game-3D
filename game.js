@@ -27,7 +27,7 @@ const CYCLE_DAY = new THREE.Color('#87ceeb'), CYCLE_NIGHT = new THREE.Color('#08
 let cycleTime = 0;
 
 let cfg, mode, state = 'menu';
-let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, manual: false, practice: false, timeTrial: false, championship: false, champRound: 0, champPoints: 0, timeTrialRecords: [], damage: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D', graphics: 1 };
+let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, manual: false, practice: false, timeTrial: false, championship: false, champRound: 0, champPoints: 0, timeTrialRecords: [], damage: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D', graphics: 1, soundOn: true };
 let path = [], clips = [], car, rival, mine, other, world, smoke = [], skid, skidN = 0, skidCount = 0;
 let score = 0, combo = 0, mult = 1, grace = 0, time = 0, wait = 0, flash = '', flashT = 0, top = [], near2 = false, shake = 0, nitro = 100;
 let stats, result, buttons = [], last = 0, raf = 0, drag = -1, bound = false, camA = 0, spin = 0, audio = null, puffI = 0, rainMesh = null, rainDrops = [];
@@ -201,6 +201,14 @@ function initAudio() {
 }
 function sound(rpm, on, screech, boost = false) {
   if (!audio) return;
+  if (!sel.soundOn) {
+    const t = audio.ctx.currentTime;
+    audio.eg.gain.setTargetAtTime(0, t, 0.04);
+    audio.hg.gain.setTargetAtTime(0, t, 0.04);
+    audio.tg.gain.setTargetAtTime(0, t, 0.04);
+    audio.ng.gain.setTargetAtTime(0, t, 0.04);
+    return;
+  }
   const t = audio.ctx.currentTime, f = 50 + rpm * 160;
   audio.engine.frequency.setTargetAtTime(f, t, 0.04);
   audio.sub.frequency.setTargetAtTime(f / 2, t, 0.04);
@@ -653,6 +661,7 @@ function drawMenu() {
   btn('mode', 210, 620, 300, 68, (sel.lang === 'en' ? 'MODE: ' : 'MODE : ') + modeLabel, '#0369a1', 24, () => { if (!sel.practice && !sel.timeTrial) { sel.practice = true; sel.timeTrial = false; } else if (sel.practice) { sel.practice = false; sel.timeTrial = true; } else { sel.practice = false; sel.timeTrial = false; } if (sel.practice || sel.timeTrial) sel.championship = false; save(); });
   btn('championship', 210, 700, 300, 62, (sel.lang === 'en' ? 'CHAMPIONSHIP: ' : 'CHAMPIONNAT : ') + (sel.championship ? 'ON' : 'OFF'), '#7c2d12', 24, () => { sel.championship = !sel.championship; if (sel.championship) { sel.practice = false; sel.timeTrial = false; } if (!sel.championship) { sel.champRound = 0; sel.champPoints = 0; } save(); });
   btn('graphics', 530, 700, 170, 62, (sel.lang === 'en' ? 'GFX: ' : 'GFX : ') + ['ÉCO','NORMAL','ULTRA'][sel.graphics ?? 1], '#334155', 22, () => { sel.graphics = ((sel.graphics ?? 1) + 1) % 3; applyGraphics(); save(); });
+  btn('soundToggle', 530, 770, 170, 54, (sel.lang === 'en' ? 'SOUND: ' : 'SON : ') + (sel.soundOn === false ? 'OFF' : 'ON'), sel.soundOn === false ? '#475569' : '#0f766e', 22, () => { sel.soundOn = sel.soundOn === false; sound(0, false, 0); save(); });
   if ((sel.damage || 0) > 0) {
     const repairCost = Math.ceil(sel.damage / 20) * 250;
     btn('repair', 210, 770, 300, 54, (sel.lang === 'en' ? 'REPAIR ' : 'RÉPARER ') + repairCost + ' 🪙', sel.cash >= repairCost ? '#b91c1c' : '#475569', 25, () => {
