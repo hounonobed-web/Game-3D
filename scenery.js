@@ -164,6 +164,31 @@ export function buildScenery(world, path, half, theme) {
   banner.rotation.y = -Math.PI / 2; banner.position.y = 7; arch.add(banner);
   world.add(arch);
 
+  // Tribunes de course avec sièges colorés instanciés autour de la ligne de départ.
+  const seatGeo = new THREE.BoxGeometry(1.05, 0.72, 0.72);
+  const seatMat = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0.04 });
+  const seatColors = ['#dc2626', '#2563eb', '#f8fafc', '#f59e0b', '#16a34a'];
+  for (const side of [-1, 1]) {
+    const q = offset(gate, side * (half + 25));
+    const stand = new THREE.Group(); stand.position.set(q.x, 0, q.z); stand.rotation.y = -gate.a;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(27, 3.8, 9), mat('#475569'));
+    base.position.set(0, 1.9, 0); base.castShadow = true; base.receiveShadow = true; stand.add(base);
+    const seats = new THREE.InstancedMesh(seatGeo, seatMat, 70), seatDummy = new THREE.Object3D();
+    let seatIndex = 0;
+    for (let row = 0; row < 5; row++) for (let col = 0; col < 14; col++) {
+      seatDummy.position.set(-11.5 + col * 1.75, 3.6 + row * 0.76, -3.1 + row * 0.48);
+      seatDummy.rotation.x = -0.08; seatDummy.updateMatrix(); seats.setMatrixAt(seatIndex, seatDummy.matrix);
+      seats.setColorAt(seatIndex, new THREE.Color(seatColors[(row * 3 + col * 7 + (side > 0 ? 2 : 0)) % seatColors.length]));
+      seatIndex++;
+    }
+    seats.instanceMatrix.needsUpdate = true; seats.castShadow = true; stand.add(seats);
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(29, 0.55, 10), mat(theme === 2 ? '#172554' : '#1e293b'));
+    canopy.position.set(0, 8.1, 0.3); canopy.castShadow = true; stand.add(canopy);
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.5, 5.4, 0.5), mat('#94a3b8'));
+    for (const x of [-13, 13]) { const p = beam.clone(); p.position.set(x, 5.2, 0.3); stand.add(p); }
+    world.add(stand);
+  }
+
   // Montagnes ou immeubles a l'horizon
   const cx = path.reduce((a, q) => a + q.x, 0) / n, cz = path.reduce((a, q) => a + q.z, 0) / n;
   const hill = mat(T.hill), lights = glow('#f472b6');
