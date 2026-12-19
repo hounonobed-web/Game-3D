@@ -6,7 +6,7 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 1. **Rendu 3D amélioré** — En cours : matériaux physiques, vitres, éclairage et ombres.
 2. **Vue cockpit** — À faire : vraie caméra intérieure avec tableau de bord.
 3. **Météo dynamique** — En cours : quatre ambiances, pluie animée, brume et éclairage adapté ; adhérence sur chaussée mouillée à ajouter.
-4. **Cycle jour/nuit** — À faire : transition progressive pendant les courses.
+4. **Cycle jour/nuit** — En place : cinquième météo avec transition jour/nuit pendant la course ; vitesse du cycle et éclairage à affiner.
 5. **Environnements vivants** — En cours : huit circuits et huit thèmes ; animations et détails interactifs à enrichir.
 6. **Effets de fumée** — Base en place : fumée et traces de pneus ; particules et densité à optimiser.
 
