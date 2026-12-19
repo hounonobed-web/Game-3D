@@ -1,4 +1,5 @@
 name: Build Android APK
+# Includes native landscape lock and touch-coordinate calibration
 
 on:
   workflow_dispatch:
