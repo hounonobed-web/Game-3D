@@ -6,7 +6,10 @@ export const THEMES = [
   { name: 'Col des sakuras', sky: '#a5d8f3', ground: '#5c8a47', hill: '#547a63', light: 2.0 },
   { name: 'Néon de nuit', sky: '#0b1026', ground: '#171a2b', hill: '#141833', light: 0.75 },
   { name: 'Désert rouge', sky: '#f4a261', ground: '#b77945', hill: '#8f4d35', light: 1.9 },
-  { name: 'Col des Titans', sky: '#172554', ground: '#334155', hill: '#0f172a', light: 0.95 }
+  { name: 'Col des Titans', sky: '#172554', ground: '#334155', hill: '#0f172a', light: 0.95 },
+  { name: 'Circuit urbain', sky: '#94a3b8', ground: '#3f4754', hill: '#334155', light: 1.5 },
+  { name: 'Côte tropicale', sky: '#7dd3fc', ground: '#47734c', hill: '#256d65', light: 2.1 },
+  { name: 'Vallée alpine', sky: '#cbd5e1', ground: '#64748b', hill: '#475569', light: 1.4 }
 ];
 export const offset = (q, d) => ({ x: q.x - Math.sin(q.a) * d, z: q.z + Math.cos(q.a) * d });
 const mat = c => new THREE.MeshLambertMaterial({ color: c });
