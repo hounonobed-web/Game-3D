@@ -26,7 +26,8 @@ Le premier APK produit est un APK debug destiné aux essais. Une version de publ
 - Garage, carrière, rival tandem, score des juges, améliorations et classements locaux.
 - Commandes tactiles et clavier, français / anglais.
 - Sauvegarde locale sur l'appareil.
-- Modes hors ligne : carrière, entraînement libre et championnat de cinq manches.
+- Modes hors ligne : carrière, entraînement libre, contre-la-montre en trois tours et championnat de cinq manches.
+- Contre-la-montre : chronomètre, meilleur tour et record total sauvegardé par circuit.
 - Boîte automatique ou manuelle, avec commandes tactiles de changement de rapport et touches Q/E au clavier.
 - Dégâts après sortie de piste, perte de puissance et réparations payantes au garage.
 - Cycle jour/nuit dynamique et exploits de carrière supplémentaires.
