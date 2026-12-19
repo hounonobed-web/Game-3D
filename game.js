@@ -25,9 +25,13 @@ let stats, result, buttons = [], last = 0, raf = 0, drag = -1, bound = false, ca
 const pointers = new Map(), keys = {};
 
 const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.3));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#f59e72');
 scene.fog = new THREE.Fog('#f59e72', 100, 340);
@@ -414,20 +418,49 @@ function btn(id, x, y, w, h, label, color, size = 40, action = null) {
 }
 const DARK = 'rgba(15,23,42,.78)';
 
+function control(id, x, y, w, h, kind, label, active) {
+  buttons.push({ id, x, y, w, h, action: null });
+  const pressed = held(id);
+  const grad = g.createLinearGradient(x, y, x + w, y + h);
+  grad.addColorStop(0, pressed ? 'rgba(249,115,22,.96)' : 'rgba(30,41,59,.92)');
+  grad.addColorStop(1, pressed ? 'rgba(194,65,12,.96)' : 'rgba(2,6,23,.88)');
+  panel(x, y, w, h, grad, 24);
+  g.strokeStyle = pressed ? '#fed7aa' : 'rgba(226,232,240,.65)';
+  g.lineWidth = 5; g.strokeRect(x + 5, y + 5, w - 10, h - 10);
+  g.save(); g.translate(x + w / 2, y + h / 2);
+  if (kind === 'pedal') {
+    g.rotate(-0.13);
+    g.fillStyle = active; g.beginPath(); g.roundRect(-w*.22, -h*.34, w*.44, h*.68, 16); g.fill();
+    g.strokeStyle = '#e2e8f0'; g.lineWidth = 6;
+    for (let i=-2;i<=2;i++) { g.beginPath(); g.moveTo(-w*.15, i*h*.105); g.lineTo(w*.15, i*h*.105); g.stroke(); }
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-w*.1,-h*.4); g.lineTo(w*.1,-h*.4); g.lineTo(0,-h*.53); g.closePath(); g.fill();
+  } else if (kind === 'wheel') {
+    g.strokeStyle = '#e2e8f0'; g.lineWidth = 10; g.beginPath(); g.arc(0,0,w*.25,0,Math.PI*2); g.stroke();
+    g.beginPath(); g.moveTo(0,0); g.lineTo(0,h*.23); g.moveTo(-w*.2,-h*.08); g.lineTo(0,h*.02); g.lineTo(w*.2,-h*.08); g.stroke();
+    g.fillStyle='#fff'; g.font='bold 38px system-ui'; g.textAlign='center'; g.fillText(label,0,h*.43);
+  } else if (kind === 'lever') {
+    g.strokeStyle='#f8fafc'; g.lineWidth=12; g.lineCap='round'; g.beginPath(); g.moveTo(0,h*.28); g.lineTo(-w*.08,-h*.2); g.stroke();
+    g.fillStyle=active; g.beginPath(); g.arc(-w*.08,-h*.22,w*.14,0,Math.PI*2); g.fill();
+    g.fillStyle='#fff'; g.font='bold 23px system-ui'; g.textAlign='center'; g.fillText(label,0,h*.43);
+  } else if (kind === 'bolt') {
+    g.fillStyle='#67e8f9'; g.beginPath(); g.moveTo(w*.06,-h*.38); g.lineTo(-w*.2,h*.03); g.lineTo(-w*.02,h*.03); g.lineTo(-w*.08,h*.38); g.lineTo(w*.22,-h*.1); g.lineTo(w*.04,-h*.1); g.closePath(); g.fill();
+  }
+  g.restore();
+}
 function drawPlay() {
-  panel(24, 24, 260, 90, 'rgba(0,0,0,.5)');
+  panel(24, 24, 260, 90, 'rgba(0,0,0,.58)');
   text(String(score), 154, 70, 52);
   text(String(Math.max(0, Math.ceil(time))), 360, 70, 60, time < 10 ? '#f87171' : '#fff');
-  btn('view', 420, 30, 90, 80, '🎥', DARK, 36, () => { sel.view = (sel.view + 1) % 3; });
-  btn('pause', 420, 120, 90, 70, 'Ⅱ', '#334155', 42, () => { state = 'pause'; sound(0, false, 0); window.lib.haptics.stop(); });
-  panel(526, 24, 170, 170, 'rgba(0,0,0,.45)');
+  btn('view', 40, 850, 90, 80, '🎥', DARK, 36, () => { sel.view = (sel.view + 1) % 3; });
+  btn('pause', 40, 750, 90, 70, 'Ⅱ', '#334155', 42, () => { state = 'pause'; sound(0, false, 0); window.lib.haptics.stop(); });
+  panel(526, 1080, 170, 170, 'rgba(0,0,0,.45)');
   const xs = path.map(p => p.x), zs = path.map(p => p.z);
   const x0 = Math.min(...xs), z0 = Math.min(...zs), k = 140 / Math.max(Math.max(...xs) - x0, Math.max(...zs) - z0);
-  const map = q => [541 + (q.x - x0) * k, 39 + (q.z - z0) * k];
+  const map = q => [541 + (q.x - x0) * k, 1095 + (q.z - z0) * k];
   g.beginPath(); path.forEach(q => g.lineTo(...map(q))); g.closePath();
   g.lineWidth = 6; g.strokeStyle = '#cbd5e1'; g.stroke();
-  for (const [q, c] of [[rival, sel.tandem && '#f97316'], [car, '#22d3ee']]) if (c) {
-    g.beginPath(); g.arc(...map(q), 8, 0, 7); g.fillStyle = c; g.fill();
+  for (const [q, col] of [[rival, sel.tandem && '#f97316'], [car, '#22d3ee']]) if (col) {
+    g.beginPath(); g.arc(...map(q), 8, 0, 7); g.fillStyle = col; g.fill();
   }
   if (wait > 0) text(String(Math.ceil(wait)), W / 2, 420, 200, '#facc15');
   if (combo > 0) {
@@ -444,12 +477,12 @@ function drawPlay() {
   text(String(car.gear), 140, 978, 44, '#facc15');
   text('NITRO ' + Math.round(nitro) + '%', 475, 875, 25, '#67e8f9');
   const c = id => held(id) ? 'rgba(249,115,22,.85)' : 'rgba(15,23,42,.55)';
-  btn('left', 20, 1070, 180, 180, '◀', c('left'), 70);
-  btn('right', 215, 1070, 180, 180, '▶', c('right'), 70);
-  btn('hand', 565, 920, 135, 135, 'MAIN', c('hand'), 34);
-  btn('boost', 415, 920, 135, 135, 'NITRO', nitro > 0 ? 'rgba(8,145,178,.75)' : 'rgba(71,85,105,.7)', 30);
-  btn('brake', 415, 1070, 135, 180, 'FREIN', c('brake'), 30);
-  btn('gas', 565, 1070, 135, 180, 'GAZ', c('gas'), 38);
+  control('left', 560, 930, 130, 145, 'wheel', '◀', c('left'));
+  control('right', 560, 1090, 130, 145, 'wheel', '▶', c('right'));
+  control('hand', 410, 270, 120, 120, 'lever', 'DRIFT', c('hand'));
+  control('boost', 410, 410, 120, 120, 'bolt', 'NITRO', c('boost'));
+  control('brake', 560, 250, 130, 180, 'pedal', 'FREIN', '#ef4444');
+  control('gas', 560, 55, 130, 180, 'pedal', 'GAZ', '#16a34a');
 }
 
 const change = f => () => { f(); buildCars(); save(); };
