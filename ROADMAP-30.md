@@ -1,0 +1,50 @@
+# Roi du Drift — Plan des 30 améliorations
+
+Ce document suit les 30 chantiers du projet. « En place » signifie que la base existe dans le jeu ; cela ne signifie pas que le chantier est terminé ou validé sur téléphone.
+
+## Graphismes et ambiance
+1. **Rendu 3D amélioré** — En cours : matériaux physiques, vitres, éclairage et ombres.
+2. **Vue cockpit** — À faire : vraie caméra intérieure avec tableau de bord.
+3. **Météo dynamique** — En cours : quatre ambiances, pluie animée, brume et éclairage adapté ; adhérence sur chaussée mouillée à ajouter.
+4. **Cycle jour/nuit** — À faire : transition progressive pendant les courses.
+5. **Environnements vivants** — En cours : huit circuits et huit thèmes ; animations et détails interactifs à enrichir.
+6. **Effets de fumée** — Base en place : fumée et traces de pneus ; particules et densité à optimiser.
+
+## Conduite et simulation
+7. **Physique de drift avancée** — À améliorer : transfert de masse, adhérence et réglages par surface.
+8. **Suspensions visibles** — À faire.
+9. **Dégâts et réparations** — À faire.
+10. **Boîte manuelle** — À faire.
+11. **Réglages et améliorations mécaniques** — Base en place : moteur, angle et pneus ; atelier plus complet à créer.
+12. **Frein à main** — Base en place : commande dédiée.
+13. **Commandes personnalisables** — À faire : déplacement, taille et sensibilité des commandes.
+
+## Voitures et garage
+14. **Flotte de 20 voitures** — En cours : neuf modèles disponibles dans le catalogue ; onze modèles supplémentaires à créer.
+15. **Garage 3D** — Base en place : présentation 3D orbitale ; atelier et éclairage à approfondir.
+16. **Peinture personnalisée** — Base en place : palette de couleurs ; couleurs libres à ajouter.
+17. **Éditeur de livrées** — Partiel : styles prédéfinis ; éditeur libre à faire.
+18. **Jantes, pneus, spoilers et kits carrosserie** — Base en place : options simples ; davantage de pièces à modéliser.
+19. **Plaques personnalisées** — À faire.
+
+## Modes de jeu et progression
+20. **Multijoueur en ligne** — À concevoir avec serveur, comptes, synchronisation et anti-triche ; ne pas simuler hors ligne.
+21. **Championnat** — À faire.
+22. **Carrière** — Base en place : niveaux, argent, achats et exploits ; progression narrative à faire.
+23. **Entraînement** — À faire.
+24. **Tandem** — Base en place : rival IA et score de proximité ; IA à perfectionner.
+25. **Défis quotidiens** — Base en place : bonus quotidien ; objectifs variés à ajouter.
+26. **Contre-la-montre** — À faire.
+
+## Immersion, qualité et publication
+27. **Audio moteur et pneus** — Base en place : moteur synthétisé et crissement ; sons dédiés à ajouter.
+28. **Caméras cinématiques** — En cours : quatre angles ; replay caméra à ajouter.
+29. **Replay et partage** — Partiel : partage du jeu ; enregistrement et export de replays à faire.
+30. **Optimisation, tests, sauvegardes et publication** — En cours : sauvegarde locale et workflow APK debug ; tests sur appareil, signature release, icône et écran de lancement à finaliser.
+
+## Prochaine séquence de travail
+- Terminer les bases jouables : météo avec adhérence, physique, suspensions, dégâts, commandes configurables.
+- Compléter les voitures et le garage.
+- Ajouter les modes de course hors ligne et leur progression.
+- Concevoir le multijoueur avec une vraie infrastructure serveur.
+- Tester les performances et les commandes sur Android avant une version signée.
