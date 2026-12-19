@@ -4,7 +4,7 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 
 ## Graphismes et ambiance
 1. **Rendu 3D amélioré** — En cours : matériaux physiques, vitres, éclairage et ombres.
-2. **Vue cockpit** — À faire : vraie caméra intérieure avec tableau de bord.
+2. **Vue cockpit** — Base en place : cinquième caméra rapprochée et éléments d'habitacle ; cadrage et lisibilité à tester sur appareil.
 3. **Météo dynamique** — En cours : quatre ambiances, pluie animée, brume et éclairage adapté ; adhérence sur chaussée mouillée à ajouter.
 4. **Cycle jour/nuit** — En place : cinquième météo avec transition jour/nuit pendant la course ; vitesse du cycle et éclairage à affiner.
 5. **Environnements vivants** — En cours : huit circuits et huit thèmes ; animations et détails interactifs à enrichir.
@@ -20,7 +20,7 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 13. **Commandes personnalisables** — À faire : déplacement, taille et sensibilité des commandes.
 
 ## Voitures et garage
-14. **Flotte de 20 voitures** — En cours : douze modèles disponibles dans le catalogue ; huit modèles supplémentaires à créer.
+14. **Flotte de 20 voitures** — En place : vingt modèles aux caractéristiques et silhouettes différenciées ; modèles à équilibrer et personnaliser davantage.
 15. **Garage 3D** — Base en place : présentation 3D orbitale, habitacle et tableau de bord visibles en vue cockpit ; atelier et éclairage à approfondir.
 16. **Peinture personnalisée** — Base en place : palette de couleurs ; couleurs libres à ajouter.
 17. **Éditeur de livrées** — Partiel : styles prédéfinis ; éditeur libre à faire.
@@ -34,7 +34,7 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 23. **Entraînement** — En place : roulage libre sans compte à rebours, avec score et possibilité de quitter via pause.
 24. **Tandem** — Base en place : rival IA et score de proximité ; IA à perfectionner.
 25. **Défis quotidiens** — Base en place : bonus quotidien ; objectifs variés à ajouter.
-26. **Contre-la-montre** — À faire.
+26. **Contre-la-montre** — Base jouable ajoutée : trois tours, chronomètre, meilleur tour et record total par circuit ; validation du franchissement de ligne à effectuer en jeu.
 
 ## Immersion, qualité et publication
 27. **Audio moteur et pneus** — Base en place : moteur synthétisé et crissement ; sons dédiés à ajouter.
@@ -45,6 +45,6 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 ## Prochaine séquence de travail
 - Terminer les bases jouables : météo avec adhérence, physique, suspensions, dégâts, commandes configurables.
 - Enrichir les 20 voitures avec des pièces et réglages visuels propres à chaque modèle.
-- Ajouter les modes de course hors ligne et leur progression.
+- Tester le contre-la-montre sur chaque circuit et affiner la détection des tours.
 - Concevoir le multijoueur avec une vraie infrastructure serveur.
 - Tester les performances et les commandes sur Android avant une version signée.
