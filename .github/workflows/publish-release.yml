@@ -61,7 +61,16 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew clean assembleDebug --no-daemon
+
+      - name: Verify Android APK signature and checksum
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          cp "$APK" roi-du-drift-beta.apk
+          sha256sum roi-du-drift-beta.apk > roi-du-drift-beta.apk.sha256
 
       - name: Publish GitHub beta release
         uses: softprops/action-gh-release@v2
@@ -72,10 +81,16 @@ jobs:
           prerelease: true
           generate_release_notes: true
           body: |
+            ![Roi du Drift](https://raw.githubusercontent.com/hounonobed-web/Game-3D/${{ github.sha }}/assets/roi-du-drift-cover.svg)
+
             ## Roi du Drift — bêta Android
 
-            - Jeu 3D de drift en orientation paysage.
-            - Cette version est une APK **debug de test**, non signée pour une distribution de production.
-            - Test de compatibilité recommandé sur plusieurs appareils Android avant une publication stable.
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+            - APK Android **signée et vérifiée** par apksigner.
+            - Signature de test Android (debug) : adaptée aux essais, pas à une distribution de production ni à des mises à jour durables.
+            - Commandes tactiles, conduite en paysage et optimisation de la pause en arrière-plan.
+            - Le fichier SHA-256 permet de vérifier l'intégrité du téléchargement.
+          files: |
+            roi-du-drift-beta.apk
+            roi-du-drift-beta.apk.sha256
+            assets/roi-du-drift-cover.svg
           fail_on_unmatched_files: true

@@ -54,7 +54,26 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#f59e72');
 scene.fog = new THREE.Fog('#f59e72', 100, 340);
 const camera = new THREE.PerspectiveCamera(62, W / H, 0.5, 800);
-window.addEventListener('resize', () => { renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); });
+window.addEventListener('resize', () => {
+  applyGraphics();
+  camera.aspect = W / H;
+  camera.updateProjectionMatrix();
+});
+
+// Suspend le rendu et le son en arrière-plan pour économiser batterie et ressources.
+// Les pointeurs sont nettoyés afin qu'une commande tactile ne reste pas bloquée.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    pointers.clear();
+    if (audio?.ctx?.state === 'running') audio.ctx.suspend().catch(() => {});
+  } else if (!raf) {
+    last = 0;
+    if (audio && state === 'play' && sel.soundOn) audio.ctx.resume().catch(() => {});
+    raf = requestAnimationFrame(frame);
+  }
+});
 const hemi = new THREE.HemisphereLight('#e0ecff', '#4a4232', 1.6);
 const sun = new THREE.DirectionalLight('#ffe2b8', 1.7);
 sun.castShadow = true;
