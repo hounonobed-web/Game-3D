@@ -471,7 +471,7 @@ const EN = {
   'Moteur : ': 'Engine: ', 'Kit angle : ': 'Angle kit: ', 'Pneus : ': 'Tires: ',
   'Port au couchant': 'Sunset Harbor', 'Col des sakuras': 'Sakura Pass', 'Néon de nuit': 'Neon Night', 'Désert rouge': 'Red Desert',
   'DÉPART': 'START', 'PARTEZ !': 'GO!', 'CORDE +300': 'CLIP +300', 'COMBO PERDU': 'COMBO LOST',
-  'PARTAGER': 'SHARE GAME', 'NITRO': 'NITRO', 'Vortex GT-R': 'Vortex GT-R', 'Tempête X': 'Storm X', 'Phantom V8': 'Phantom V8', 'Éclipse Drift': 'Eclipse Drift', 'Col des Titans': 'Titan Pass', 'NIVEAU': 'LEVEL', 'COURSES': 'RACES'
+  'PARTAGER': 'SHARE GAME', 'NITRO': 'NITRO', 'Vortex GT-R': 'Vortex GT-R', 'Tempête X': 'Storm X', 'Phantom V8': 'Phantom V8', 'Éclipse Drift': 'Eclipse Drift', 'Apex RZ': 'Apex RZ', 'Kobra 4X': 'Cobra 4X', 'Raptor S': 'Raptor S', 'Col des Titans': 'Titan Pass', 'NIVEAU': 'LEVEL', 'COURSES': 'RACES'
 };
 function tr(t) {
   if (sel.lang !== 'en') return t;
