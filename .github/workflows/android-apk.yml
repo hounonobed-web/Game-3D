@@ -1,5 +1,5 @@
 name: Build Android APK
-# Includes native landscape lock and touch-coordinate calibration
+# Includes native landscape lock, touch calibration and enhanced 3D car materials
 
 on:
   workflow_dispatch:
