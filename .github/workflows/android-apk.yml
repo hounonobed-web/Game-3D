@@ -1,5 +1,5 @@
 name: Build Android APK
-# Includes native landscape lock, touch calibration and enhanced 3D car materials
+# Includes native landscape lock, enhanced car materials, expanded tracks and dynamic weather
 
 on:
   workflow_dispatch:
