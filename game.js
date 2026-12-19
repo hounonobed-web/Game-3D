@@ -27,7 +27,7 @@ const CYCLE_DAY = new THREE.Color('#87ceeb'), CYCLE_NIGHT = new THREE.Color('#08
 let cycleTime = 0;
 
 let cfg, mode, state = 'menu';
-let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, manual: false, practice: false, timeTrial: false, championship: false, champRound: 0, champPoints: 0, timeTrialRecords: [], damage: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D' };
+let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, manual: false, practice: false, timeTrial: false, championship: false, champRound: 0, champPoints: 0, timeTrialRecords: [], damage: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D', graphics: 1 };
 let path = [], clips = [], car, rival, mine, other, world, smoke = [], skid, skidN = 0, skidCount = 0;
 let score = 0, combo = 0, mult = 1, grace = 0, time = 0, wait = 0, flash = '', flashT = 0, top = [], near2 = false, shake = 0, nitro = 100;
 let stats, result, buttons = [], last = 0, raf = 0, drag = -1, bound = false, camA = 0, spin = 0, audio = null, puffI = 0, rainMesh = null, rainDrops = [];
@@ -42,6 +42,14 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+function applyGraphics() {
+  const mode = Math.max(0, Math.min(2, Number(sel.graphics ?? 1)));
+  const ratio = Math.min(window.devicePixelRatio || 1, mode === 0 ? 0.85 : mode === 1 ? 1.15 : 1.5);
+  renderer.setPixelRatio(ratio);
+  renderer.setSize(W, H, false);
+  renderer.shadowMap.enabled = mode !== 0;
+  renderer.shadowMap.needsUpdate = true;
+}
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#f59e72');
 scene.fog = new THREE.Fog('#f59e72', 100, 340);
@@ -642,6 +650,7 @@ function drawMenu() {
   const modeLabel = sel.timeTrial ? (sel.lang === 'en' ? 'TIME TRIAL' : 'CONTRE-LA-MONTRE') : sel.practice ? (sel.lang === 'en' ? 'PRACTICE' : 'ENTRAÎNEMENT') : (sel.lang === 'en' ? 'CAREER' : 'CARRIÈRE');
   btn('mode', 210, 620, 300, 68, (sel.lang === 'en' ? 'MODE: ' : 'MODE : ') + modeLabel, '#0369a1', 24, () => { if (!sel.practice && !sel.timeTrial) { sel.practice = true; sel.timeTrial = false; } else if (sel.practice) { sel.practice = false; sel.timeTrial = true; } else { sel.practice = false; sel.timeTrial = false; } if (sel.practice || sel.timeTrial) sel.championship = false; save(); });
   btn('championship', 210, 700, 300, 62, (sel.lang === 'en' ? 'CHAMPIONSHIP: ' : 'CHAMPIONNAT : ') + (sel.championship ? 'ON' : 'OFF'), '#7c2d12', 24, () => { sel.championship = !sel.championship; if (sel.championship) { sel.practice = false; sel.timeTrial = false; } if (!sel.championship) { sel.champRound = 0; sel.champPoints = 0; } save(); });
+  btn('graphics', 530, 700, 170, 62, (sel.lang === 'en' ? 'GFX: ' : 'GFX : ') + ['ÉCO','NORMAL','ULTRA'][sel.graphics ?? 1], '#334155', 22, () => { sel.graphics = ((sel.graphics ?? 1) + 1) % 3; applyGraphics(); save(); });
   if ((sel.damage || 0) > 0) {
     const repairCost = Math.ceil(sel.damage / 20) * 250;
     btn('repair', 210, 770, 300, 54, (sel.lang === 'en' ? 'REPAIR ' : 'RÉPARER ') + repairCost + ' 🪙', sel.cash >= repairCost ? '#b91c1c' : '#475569', 25, () => {
@@ -833,6 +842,7 @@ function frame(ts) {
 function run(m) {
   mode = m || window.mode;
   cfg = window.gameConfig;
+  applyGraphics();
   cancelAnimationFrame(raf);
   state = 'menu';
   pointers.clear();
@@ -852,7 +862,7 @@ function run(m) {
       window.lib.getUserGameState?.().then(r => {
         if (r && r.state && state === 'menu') {
           sel = { ...sel, ...r.state, up: { ...sel.up, ...r.state.up } };
-          buildWorld(); buildCars();
+          applyGraphics(); buildWorld(); buildCars();
         }
       }).catch(() => {});
     } catch (e) {}
