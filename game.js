@@ -15,7 +15,7 @@ const UPGRADES = [
   { key: 'angle', name: 'Kit angle', steps: ['Série', '45°', '55°', '65°'], price: 600 },
   { key: 'pneus', name: 'Pneus', steps: ['Rue', 'Semi', 'Sport', 'Compétition'], price: 500 }
 ];
-const VIEWS = [{ back: 11.5, y: 5.4 }, { back: 8, y: 3.2 }, { back: 19, y: 12 }];
+const VIEWS = [{ back: 11.5, y: 5.4 }, { back: 8, y: 3.2 }, { back: 19, y: 12 }, { back: 4.8, y: 2.35 }];
 const WEATHER = [
   { name: 'SEC', sky: null, fog: null, fogNear: 100, fogFar: 340, sun: 1, hemi: 1, exposure: 1.12 },
   { name: 'PLUIE', sky: '#526579', fog: '#64748b', fogNear: 24, fogFar: 190, sun: 0.62, hemi: 0.8, exposure: 0.92 },
@@ -408,7 +408,7 @@ const EN = {
   'Moteur : ': 'Engine: ', 'Kit angle : ': 'Angle kit: ', 'Pneus : ': 'Tires: ',
   'Port au couchant': 'Sunset Harbor', 'Col des sakuras': 'Sakura Pass', 'Néon de nuit': 'Neon Night', 'Désert rouge': 'Red Desert',
   'DÉPART': 'START', 'PARTEZ !': 'GO!', 'CORDE +300': 'CLIP +300', 'COMBO PERDU': 'COMBO LOST',
-  'PARTAGER': 'SHARE GAME', 'NITRO': 'NITRO', 'Vortex GT-R': 'Vortex GT-R', 'Col des Titans': 'Titan Pass', 'NIVEAU': 'LEVEL', 'COURSES': 'RACES'
+  'PARTAGER': 'SHARE GAME', 'NITRO': 'NITRO', 'Vortex GT-R': 'Vortex GT-R', 'Tempête X': 'Storm X', 'Phantom V8': 'Phantom V8', 'Éclipse Drift': 'Eclipse Drift', 'Col des Titans': 'Titan Pass', 'NIVEAU': 'LEVEL', 'COURSES': 'RACES'
 };
 function tr(t) {
   if (sel.lang !== 'en') return t;
@@ -461,7 +461,7 @@ function drawPlay() {
   panel(24, 24, 260, 90, 'rgba(0,0,0,.58)');
   text(String(score), 154, 70, 52);
   text(String(Math.max(0, Math.ceil(time))), 360, 70, 60, time < 10 ? '#f87171' : '#fff');
-  btn('view', 40, 850, 90, 80, '🎥', DARK, 36, () => { sel.view = (sel.view + 1) % 3; });
+  btn('view', 40, 850, 90, 80, '🎥', DARK, 36, () => { sel.view = (sel.view + 1) % VIEWS.length; });
   btn('pause', 40, 750, 90, 70, 'Ⅱ', '#334155', 42, () => { state = 'pause'; sound(0, false, 0); window.lib.haptics.stop(); });
   panel(526, 1080, 170, 170, 'rgba(0,0,0,.45)');
   const xs = path.map(p => p.x), zs = path.map(p => p.z);
