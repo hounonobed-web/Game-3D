@@ -45,6 +45,8 @@ export function makeCar(o) {
   root.add(body);
   const paint = gloss(o.color), dark = gloss('#0f172a'), black = gloss('#0b0b0d'), rim = gloss(o.rim);
   const headlamp = new THREE.MeshStandardMaterial({ color: '#fff7d6', emissive: '#fbbf24', emissiveIntensity: 0.45, roughness: 0.2 });
+  const brakeMaterial = new THREE.MeshStandardMaterial({ color: '#ef4444', emissive: '#ff1717', emissiveIntensity: 0.35, roughness: 0.28 });
+  const brakeLights = [];
 
   const b = new THREE.Shape();
   b.moveTo(-L / 2, 0.34);
@@ -96,10 +98,24 @@ export function makeCar(o) {
   box(body, 0.3, 0.14, 1.9, black, -L / 2 + 0.08, 0.36, 0);
   for (const z of [-0.62, 0.62]) {
     box(body, 0.14, 0.13, 0.44, headlamp, L / 2 - 0.06, 0.72, z);
-    box(body, 0.08, 0.18, 0.5, flat('#ff1f1f'), -L / 2 - 0.07, s.deck - 0.28, z);
+    const tail = box(body, 0.08, 0.18, 0.5, brakeMaterial, -L / 2 - 0.07, s.deck - 0.28, z); brakeLights.push(tail);
     box(body, 0.2, 0.15, 0.26, paint, f0 - 0.15, s.hood + 0.16, z * 1.7);
   }
   box(body, 0.04, 0.2, 0.5, flat('#f8fafc'), -L / 2 - 0.08, 0.6, 0);
+  // Détails de carrosserie : rétroviseurs, poignées, prises d'air et diffuseur.
+  for (const side of [-1, 1]) {
+    box(body, 0.28, 0.11, 0.16, paint, f0 - 0.2, s.roof - 0.02, side * 0.91);
+    box(body, 0.22, 0.055, 0.035, black, -0.05, 0.72, side * 0.842);
+    box(body, 0.36, 0.09, 0.045, black, 0.62, s.hood + 0.13, side * 0.39);
+    box(body, 0.08, 0.07, 0.07, flat('#cbd5e1'), 0.62, s.hood + 0.14, side * 0.42);
+  }
+  for (let i = 0; i < 5; i++) box(body, 0.08, 0.22, 0.045, black, -L / 2 - 0.12, 0.25, -0.62 + i * 0.31);
+  for (const z of [-0.72, 0.72]) {
+    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.22), paint);
+    mirror.position.set(f0 - 0.16, s.roof - 0.08, z); mirror.castShadow = true; body.add(mirror);
+    const glassMirror = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.11, 0.16), flat('#bae6fd'));
+    glassMirror.position.set(f0 - 0.16, s.roof - 0.08, z + Math.sign(z) * 0.1); body.add(glassMirror);
+  }
   for (const z of [-0.6, -0.36]) {
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.35, 10), gloss('#9ca3af'));
     pipe.rotation.z = Math.PI / 2; pipe.position.set(-L / 2 - 0.08, 0.36, z); body.add(pipe);
@@ -146,6 +162,15 @@ export function makeCar(o) {
       const spoke = box(roll, 0.07, 0.28, 0.04, rim, 0, 0, side * 0.17);
       spoke.geometry.translate(0, 0.13, 0); spoke.rotation.z = i * Math.PI / 3;
     }
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.12, 20), gloss('#a1a1aa'));
+    disc.rotation.x = Math.PI / 2; disc.position.z = side * 0.11; roll.add(disc);
+    const caliper = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.25, 0.13), flat('#f97316'));
+    caliper.position.set(0.16, 0.03, side * 0.14); roll.add(caliper);
+    for (let bolt = 0; bolt < 5; bolt++) {
+      const angle = bolt * Math.PI * 2 / 5;
+      const stud = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 5), flat('#e5e7eb'));
+      stud.position.set(Math.cos(angle) * 0.19, Math.sin(angle) * 0.19, side * 0.19); roll.add(stud);
+    }
     pivot.add(roll); root.add(pivot);
     wheels.push({ pivot, roll, front: x > 0, baseY: pivot.position.y, phase: wheels.length * Math.PI / 2 });
   }
@@ -161,6 +186,6 @@ export function makeCar(o) {
     root.add(beam);
     headlights.push(beam);
   }
-  root.userData = { wheels, body, headlights };
+  root.userData = { wheels, body, headlights, brakeLights };
   return root;
 }
