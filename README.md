@@ -22,7 +22,7 @@ Le premier APK produit est un APK debug destiné aux essais. Une version de publ
 ## Contenu
 - Vingt voitures personnalisables et huit circuits 3D.
 - Cinq ambiances météo (sec, pluie animée, brume, nuit et cycle jour/nuit) avec éclairage et brouillard adaptés.
-- Quatre angles de caméra, dont une poursuite basse.
+- Cinq angles de caméra, dont une vue cockpit avec tableau de bord.
 - Garage, carrière, rival tandem, score des juges, améliorations et classements locaux.
 - Commandes tactiles et clavier, français / anglais.
 - Sauvegarde locale sur l'appareil.
