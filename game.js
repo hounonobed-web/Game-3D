@@ -712,7 +712,9 @@ function drawEnd() {
     text((sel.lang === 'en' ? 'BEST LAP: ' : 'MEILLEUR TOUR : ') + formatClock(result.timeTrial.bestLap), W / 2, 720, 25, '#67e8f9');
   } else text('+' + result.cash + ' 🪙', W / 2, 690, 50, '#facc15');
   if (result.dailyBonus) text((sel.lang === 'en' ? 'DAILY CHALLENGE BONUS' : 'BONUS DÉFI DU JOUR') + '  +' + result.dailyBonus + ' 🪙', W / 2, 720, 24, '#4ade80');
-  if (result.unlocked?.length) {
+  if (result.timeTrial) {
+    text(sel.lang === 'en' ? 'THREE LAPS COMPLETED' : 'TROIS TOURS TERMINÉS', W / 2, 765, 27, '#4ade80');
+  } else if (result.unlocked?.length) {
     text(sel.lang === 'en' ? 'NEW ACHIEVEMENT!' : 'NOUVEL EXPLOIT !', W / 2, 750, 30, '#facc15');
     text(result.unlocked.slice(0, 2).map(a => a.label + ' +' + a.reward).join('  •  '), W / 2, 790, 22, '#67e8f9');
   } else {
