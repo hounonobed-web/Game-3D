@@ -21,7 +21,7 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 
 ## Voitures et garage
 14. **Flotte de 20 voitures** — En cours : douze modèles disponibles dans le catalogue ; huit modèles supplémentaires à créer.
-15. **Garage 3D** — Base en place : présentation 3D orbitale ; atelier et éclairage à approfondir.
+15. **Garage 3D** — Base en place : présentation 3D orbitale, habitacle et tableau de bord visibles en vue cockpit ; atelier et éclairage à approfondir.
 16. **Peinture personnalisée** — Base en place : palette de couleurs ; couleurs libres à ajouter.
 17. **Éditeur de livrées** — Partiel : styles prédéfinis ; éditeur libre à faire.
 18. **Jantes, pneus, spoilers et kits carrosserie** — Base en place : options simples ; davantage de pièces à modéliser.
@@ -38,7 +38,7 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 
 ## Immersion, qualité et publication
 27. **Audio moteur et pneus** — Base en place : moteur synthétisé et crissement ; sons dédiés à ajouter.
-28. **Caméras cinématiques** — En cours : quatre angles ; replay caméra à ajouter.
+28. **Caméras cinématiques** — En place : cinq angles dont une vue cockpit avec tableau de bord ; replay caméra à ajouter.
 29. **Replay et partage** — Partiel : partage du jeu ; enregistrement et export de replays à faire.
 30. **Optimisation, tests, sauvegardes et publication** — En cours : sauvegarde locale et workflow APK debug ; tests sur appareil, signature release, icône et écran de lancement à finaliser.
 
