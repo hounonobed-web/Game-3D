@@ -20,7 +20,7 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 13. **Commandes personnalisables** — À faire : déplacement, taille et sensibilité des commandes.
 
 ## Voitures et garage
-14. **Flotte de 20 voitures** — En cours : neuf modèles disponibles dans le catalogue ; onze modèles supplémentaires à créer.
+14. **Flotte de 20 voitures** — En cours : douze modèles disponibles dans le catalogue ; huit modèles supplémentaires à créer.
 15. **Garage 3D** — Base en place : présentation 3D orbitale ; atelier et éclairage à approfondir.
 16. **Peinture personnalisée** — Base en place : palette de couleurs ; couleurs libres à ajouter.
 17. **Éditeur de livrées** — Partiel : styles prédéfinis ; éditeur libre à faire.
