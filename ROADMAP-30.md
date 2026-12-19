@@ -3,16 +3,16 @@
 Ce document suit les 30 chantiers du projet. « En place » signifie que la base existe dans le jeu ; cela ne signifie pas que le chantier est terminé ou validé sur téléphone.
 
 ## Graphismes et ambiance
-1. **Rendu 3D amélioré** — En cours : matériaux physiques, vitres, éclairage et ombres.
+1. **Rendu 3D amélioré** — En cours : matériaux physiques, vitres, éclairage, ombres et revêtement d'asphalte procédural texturé.
 2. **Vue cockpit** — Base en place : cinquième caméra rapprochée et éléments d'habitacle ; cadrage et lisibilité à tester sur appareil.
-3. **Météo dynamique** — En cours : pluie animée, brume, nuit et cycle jour/nuit ; projecteurs avant activés en conditions nocturnes, adhérence sur chaussée mouillée à affiner.
+3. **Météo dynamique** — En cours : pluie animée, brume, nuit et cycle jour/nuit ; phares et finition brillante de l'asphalte sous la pluie, adhérence à affiner.
 4. **Cycle jour/nuit** — En place : cinquième météo avec transition jour/nuit pendant la course ; vitesse du cycle et éclairage à affiner.
-5. **Environnements vivants** — En cours : huit circuits et huit thèmes ; animations et détails interactifs à enrichir.
+5. **Environnements vivants** — En cours : huit circuits et huit thèmes, rochers instanciés et tribunes avec sièges ; animations et détails interactifs à enrichir.
 6. **Effets de fumée** — Base en place : fumée et traces de pneus ; particules et densité à optimiser.
 
 ## Conduite et simulation
 7. **Physique de drift avancée** — À améliorer : transfert de masse, adhérence et réglages par surface.
-8. **Suspensions visibles** — Partiel : mouvement de caisse lié au braquage et à la vitesse ; suspensions individuelles à modéliser.
+8. **Suspensions visibles** — En cours : débattement visuel indépendant des quatre roues et mouvement de caisse ; réglages d'amortissement à ajouter.
 9. **Dégâts et réparations** — En cours : dégâts persistants après sortie de piste, perte de performances et réparation payante au garage ; carrosserie déformable à ajouter.
 10. **Boîte manuelle** — Base en place : sélection auto/manuelle, passages tactiles et touches Q/E ; étagement moteur et rapports à affiner.
 11. **Réglages et améliorations mécaniques** — Base en place : moteur, angle et pneus ; atelier plus complet à créer.
