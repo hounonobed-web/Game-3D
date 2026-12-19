@@ -640,6 +640,7 @@ function drawMenu() {
   text((sel.lang === 'en' ? 'LEVEL' : 'NIVEAU') + ' ' + (sel.level || 1) + '  •  ' + (sel.races || 0) + ' ' + (sel.lang === 'en' ? 'RACES' : 'COURSES'), W / 2, 205, 25, '#67e8f9');
   text((sel.lang === 'en' ? 'CAREER' : 'CARRIÈRE') + '  ' + Math.round(sel.totalScore || 0) + ' pts  •  🏆 ' + (sel.achievements || []).length, W / 2, 108, 20, '#facc15');
   if (sel.best[sel.track]) text('Record : ' + sel.best[sel.track], W / 2, 235, 28);
+  if (sel.timeTrialRecords?.[sel.track]) text((sel.lang === 'en' ? 'TIME TRIAL BEST: ' : 'RECORD CHRONO : ') + formatClock(sel.timeTrialRecords[sel.track]), W / 2, 265, 22, '#67e8f9');
   const dailyDone = sel.dailyDate === new Date().toISOString().slice(0, 10) && !!sel.dailyDone;
   text((sel.lang === 'en' ? 'DAILY CHALLENGE' : 'DÉFI DU JOUR') + '  ' + (dailyDone ? (sel.lang === 'en' ? 'COMPLETED ✓' : 'TERMINÉ ✓') : (sel.lang === 'en' ? '2500 pts = +300 coins' : '2500 pts = +300 pièces')), W / 2, 300, 22, dailyDone ? '#4ade80' : '#facc15');
   btn('style', 396, 20, 300, 70, 'ATELIER 🔧', '#7c3aed', 34, () => { state = 'shop'; });
