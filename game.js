@@ -352,6 +352,7 @@ function update(dt) {
   const turn = s.turn * (1 + up.angle * 0.08), weatherGrip = (sel.weather || 0) === 1 ? 0.76 : (sel.weather || 0) === 2 ? 0.9 : 1, grip = s.grip * (1 + up.pneus * 0.08) * weatherGrip, lock = 0.75 + up.angle * 0.13;
   const steer = ((held('right') || keys.ArrowRight) ? 1 : 0) - ((held('left') || keys.ArrowLeft) ? 1 : 0);
   const gas = held('gas') || keys.ArrowUp, brake = held('brake') || keys.ArrowDown, hand = held('hand') || keys[' '], boost = held('boost') || keys.Shift;
+  for (const lamp of mine.userData.brakeLights || []) lamp.material.emissiveIntensity = brake ? 3.2 : 0.35;
   let fx = Math.cos(car.a), fz = Math.sin(car.a);
   let fwd = car.vx * fx + car.vz * fz, lat = -car.vx * fz + car.vz * fx;
   let speed = Math.hypot(car.vx, car.vz);
