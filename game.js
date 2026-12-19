@@ -302,7 +302,7 @@ function update(dt) {
   }
   const s = CARS[sel.car], up = sel.up;
   const acc = s.acc * cfg.power * (1 + up.moteur * 0.13), max = s.max * cfg.power * (1 + up.moteur * 0.07);
-  const turn = s.turn * (1 + up.angle * 0.08), grip = s.grip * (1 + up.pneus * 0.08), lock = 0.75 + up.angle * 0.13;
+  const turn = s.turn * (1 + up.angle * 0.08), weatherGrip = (sel.weather || 0) === 1 ? 0.76 : (sel.weather || 0) === 2 ? 0.9 : 1, grip = s.grip * (1 + up.pneus * 0.08) * weatherGrip, lock = 0.75 + up.angle * 0.13;
   const steer = ((held('right') || keys.ArrowRight) ? 1 : 0) - ((held('left') || keys.ArrowLeft) ? 1 : 0);
   const gas = held('gas') || keys.ArrowUp, brake = held('brake') || keys.ArrowDown, hand = held('hand') || keys[' '], boost = held('boost') || keys.Shift;
   let fx = Math.cos(car.a), fz = Math.sin(car.a);
