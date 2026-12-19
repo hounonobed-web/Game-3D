@@ -21,13 +21,13 @@ Le premier APK produit est un APK debug destiné aux essais. Une version de publ
 
 ## Contenu
 - Vingt voitures personnalisables et huit circuits 3D.
-- Cinq ambiances météo (sec, pluie animée, brume, nuit et cycle jour/nuit) avec éclairage et brouillard adaptés.
+- Cinq ambiances météo (sec, pluie animée, brume, nuit et cycle jour/nuit), avec projecteurs avant en conditions nocturnes.
 - Cinq angles de caméra, dont une vue cockpit avec tableau de bord.
 - Garage, carrière, rival tandem, score des juges, améliorations et classements locaux.
 - Commandes tactiles et clavier, français / anglais.
 - Sauvegarde locale sur l'appareil.
 - Modes hors ligne : carrière, entraînement libre, contre-la-montre en trois tours et championnat de cinq manches.
-- Contre-la-montre : chronomètre, meilleur tour et record total sauvegardé par circuit.
+- Contre-la-montre : trois tours, chronomètre, meilleur tour de la session et record total sauvegardé par circuit.
 - Boîte automatique ou manuelle, avec commandes tactiles de changement de rapport et touches Q/E au clavier.
 - Dégâts après sortie de piste, perte de puissance et réparations payantes au garage.
 - Cycle jour/nuit dynamique et exploits de carrière supplémentaires.
