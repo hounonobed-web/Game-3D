@@ -1,0 +1,81 @@
+name: Publish Roi du Drift GitHub Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: roi-du-drift-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish Android beta
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web game
+        run: npm run build
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Force native Android landscape orientation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          source = manifest.read_text()
+          source, count = re.subn(r"<activity\\b", '<activity android:screenOrientation="landscape"', source, count=1)
+          if count != 1:
+              raise SystemExit("Could not configure Android landscape orientation")
+          manifest.write_text(source)
+          PY
+
+      - name: Assemble debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Publish GitHub beta release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0-beta.${{ github.run_number }}
+          name: Roi du Drift v0.1.0 Beta ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          generate_release_notes: true
+          body: |
+            ## Roi du Drift — bêta Android
+
+            - Jeu 3D de drift en orientation paysage.
+            - Cette version est une APK **debug de test**, non signée pour une distribution de production.
+            - Test de compatibilité recommandé sur plusieurs appareils Android avant une publication stable.
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
