@@ -333,14 +333,17 @@ function update(dt) {
     return;
   }
   cycleTime += dt;
+  let daylight = 1;
   if ((sel.weather || 0) === 4) {
-    const daylight = (Math.sin((cycleTime / 180) * Math.PI * 2 - Math.PI / 2) + 1) / 2;
+    daylight = (Math.sin((cycleTime / 180) * Math.PI * 2 - Math.PI / 2) + 1) / 2;
     scene.background.copy(CYCLE_NIGHT).lerp(CYCLE_DAY, daylight);
     scene.fog.color.copy(CYCLE_FOG_NIGHT).lerp(CYCLE_FOG_DAY, daylight);
     sun.intensity = 0.35 + daylight * 1.35;
     hemi.intensity = 0.55 + daylight * 1.05;
     renderer.toneMappingExposure = 0.82 + daylight * 0.3;
   }
+  const nightFactor = (sel.weather || 0) === 3 ? 1 : (sel.weather || 0) === 4 ? 1 - daylight : 0;
+  for (const lamp of mine.userData.headlights || []) lamp.intensity = nightFactor * 4.2;
   const s = CARS[sel.car], up = sel.up;
   const condition = Math.max(0.55, 1 - (car.damage || 0) * 0.004);
   const acc = s.acc * cfg.power * (1 + up.moteur * 0.13) * condition, max = s.max * cfg.power * (1 + up.moteur * 0.07) * condition;
