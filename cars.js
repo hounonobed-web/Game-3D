@@ -44,6 +44,7 @@ export function makeCar(o) {
   const root = new THREE.Group(), body = new THREE.Group();
   root.add(body);
   const paint = gloss(o.color), dark = gloss('#0f172a'), black = gloss('#0b0b0d'), rim = gloss(o.rim);
+  const headlamp = new THREE.MeshStandardMaterial({ color: '#fff7d6', emissive: '#fbbf24', emissiveIntensity: 0.45, roughness: 0.2 });
 
   const b = new THREE.Shape();
   b.moveTo(-L / 2, 0.34);
@@ -94,7 +95,7 @@ export function makeCar(o) {
   box(body, 0.3, 0.1, 1.95, black, L / 2 - 0.08, 0.32, 0);
   box(body, 0.3, 0.14, 1.9, black, -L / 2 + 0.08, 0.36, 0);
   for (const z of [-0.62, 0.62]) {
-    box(body, 0.14, 0.13, 0.44, flat('#fef9c3'), L / 2 - 0.06, 0.72, z);
+    box(body, 0.14, 0.13, 0.44, headlamp, L / 2 - 0.06, 0.72, z);
     box(body, 0.08, 0.18, 0.5, flat('#ff1f1f'), -L / 2 - 0.07, s.deck - 0.28, z);
     box(body, 0.2, 0.15, 0.26, paint, f0 - 0.15, s.hood + 0.16, z * 1.7);
   }
@@ -148,6 +149,18 @@ export function makeCar(o) {
     pivot.add(roll); root.add(pivot);
     wheels.push({ pivot, roll, front: x > 0 });
   }
-  root.userData = { wheels, body };
+  const headlights = [];
+  for (const z of [-0.58, 0.58]) {
+    const target = new THREE.Object3D();
+    target.position.set(L / 2 + 22, 0.22, z);
+    root.add(target);
+    const beam = new THREE.SpotLight('#fff0bf', 0, 48, Math.PI / 7, 0.58, 2);
+    beam.position.set(L / 2 - 0.02, 0.72, z);
+    beam.target = target;
+    beam.castShadow = false;
+    root.add(beam);
+    headlights.push(beam);
+  }
+  root.userData = { wheels, body, headlights };
   return root;
 }
