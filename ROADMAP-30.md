@@ -44,7 +44,7 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 
 ## Prochaine séquence de travail
 - Terminer les bases jouables : météo avec adhérence, physique, suspensions, dégâts, commandes configurables.
-- Compléter les voitures et le garage.
+- Enrichir les 20 voitures avec des pièces et réglages visuels propres à chaque modèle.
 - Ajouter les modes de course hors ligne et leur progression.
 - Concevoir le multijoueur avec une vraie infrastructure serveur.
 - Tester les performances et les commandes sur Android avant une version signée.
