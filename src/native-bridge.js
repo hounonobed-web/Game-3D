@@ -13,19 +13,32 @@ window.lib = {
   showGameParameters() {},
   saveUserGameState: async (state) => { writeJSON(SAVE_KEY, state); return { success: true }; },
   getUserGameState: async () => ({ success: true, state: readJSON(SAVE_KEY, null) }),
-  deleteUserGameState: async () => { localStorage.removeItem(SAVE_KEY); return { success: true }; },
-  addPlayerScoreToLeaderboard: async (score, numEntries = 10) => {
-    const board = readJSON(BOARD_KEY, []);
-    board.push({ username: "Pilote", score: Number(score) || 0, profilePicture: null, date: Date.now() });
-    board.sort((a, b) => b.score - a.score);
-    writeJSON(BOARD_KEY, board.slice(0, 100));
-    return { success: true, entries: board.slice(0, numEntries), userRank: board.findIndex(x => x.date === board[board.length - 1]?.date) + 1 || null };
+  deleteUserGameState: async () => {
+    try { localStorage.removeItem(SAVE_KEY); return { success: true }; }
+    catch (error) { console.warn("Suppression de sauvegarde impossible", error); return { success: false }; }
   },
-  getTopNEntriesFromLeaderboard: async (numEntries = 10) => ({
-    success: true,
-    entries: readJSON(BOARD_KEY, []).sort((a, b) => b.score - a.score).slice(0, numEntries),
-    userRank: null
-  }),
+  addPlayerScoreToLeaderboard: async (score, numEntries = 10) => {
+    const stored = readJSON(BOARD_KEY, []);
+    const board = Array.isArray(stored) ? stored : [];
+    const entry = { username: "Pilote", score: Math.max(0, Number(score) || 0), profilePicture: null, date: Date.now() };
+    board.push(entry);
+    // À score égal, le résultat le plus récent passe devant.
+    board.sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0) || (Number(b.date) || 0) - (Number(a.date) || 0));
+    const ranked = board.slice(0, 100);
+    writeJSON(BOARD_KEY, ranked);
+    const position = ranked.indexOf(entry);
+    return {
+      success: true,
+      entries: ranked.slice(0, Math.max(1, Number(numEntries) || 10)),
+      userRank: position >= 0 ? position + 1 : null
+    };
+  },
+  getTopNEntriesFromLeaderboard: async (numEntries = 10) => {
+    const stored = readJSON(BOARD_KEY, []);
+    const board = Array.isArray(stored) ? stored : [];
+    board.sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0) || (Number(b.date) || 0) - (Number(a.date) || 0));
+    return { success: true, entries: board.slice(0, Math.max(1, Number(numEntries) || 10)), userRank: null };
+  },
   haptics: {
     play(pattern) { if (navigator.vibrate) navigator.vibrate(pattern === "success" ? [25, 35, 50] : 18); },
     start() { if (navigator.vibrate) navigator.vibrate(12); },
