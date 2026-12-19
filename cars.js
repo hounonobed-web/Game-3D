@@ -46,7 +46,7 @@ export function makeCar(o) {
   const paint = gloss(o.color), dark = gloss('#0f172a'), black = gloss('#0b0b0d'), rim = gloss(o.rim);
   const headlamp = new THREE.MeshStandardMaterial({ color: '#fff7d6', emissive: '#fbbf24', emissiveIntensity: 0.45, roughness: 0.2 });
   const brakeMaterial = new THREE.MeshStandardMaterial({ color: '#ef4444', emissive: '#ff1717', emissiveIntensity: 0.35, roughness: 0.28 });
-  const brakeLights = [], exhaustFlames = [];
+  const brakeLights = [], brakeGlowLights = [], exhaustFlames = [];
 
   const b = new THREE.Shape();
   b.moveTo(-L / 2, 0.34);
@@ -179,6 +179,11 @@ export function makeCar(o) {
     pivot.add(roll); root.add(pivot);
     wheels.push({ pivot, roll, front: x > 0, baseY: pivot.position.y, phase: wheels.length * Math.PI / 2 });
   }
+  for (const z of [-0.58, 0.58]) {
+    const glow = new THREE.PointLight('#ff2020', 0, 7, 2);
+    glow.position.set(-L / 2 - 0.12, s.deck - 0.24, z);
+    root.add(glow); brakeGlowLights.push(glow);
+  }
   const headlights = [];
   for (const z of [-0.58, 0.58]) {
     const target = new THREE.Object3D();
@@ -191,6 +196,6 @@ export function makeCar(o) {
     root.add(beam);
     headlights.push(beam);
   }
-  root.userData = { wheels, body, headlights, brakeLights, exhaustFlames };
+  root.userData = { wheels, body, headlights, brakeLights, brakeGlowLights, exhaustFlames };
   return root;
 }
