@@ -147,7 +147,7 @@ export function makeCar(o) {
       spoke.geometry.translate(0, 0.13, 0); spoke.rotation.z = i * Math.PI / 3;
     }
     pivot.add(roll); root.add(pivot);
-    wheels.push({ pivot, roll, front: x > 0 });
+    wheels.push({ pivot, roll, front: x > 0, baseY: pivot.position.y, phase: wheels.length * Math.PI / 2 });
   }
   const headlights = [];
   for (const z of [-0.58, 0.58]) {
