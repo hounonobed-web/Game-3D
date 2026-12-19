@@ -6,6 +6,9 @@ window.THREE = THREE;
 window.gameConfig = gameConfig;
 window.mode = "play";
 
+// Force le mode paysage sur Android quand l'API du navigateur l'autorise.
+try { screen.orientation?.lock?.("landscape").catch(() => {}); } catch {}
+
 (async () => {
   await import("../game.js");
   if (typeof window.run !== "function") {
