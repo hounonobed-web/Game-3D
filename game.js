@@ -27,7 +27,7 @@ let cfg, mode, state = 'menu';
 let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D' };
 let path = [], clips = [], car, rival, mine, other, world, smoke = [], skid, skidN = 0, skidCount = 0;
 let score = 0, combo = 0, mult = 1, grace = 0, time = 0, wait = 0, flash = '', flashT = 0, top = [], near2 = false, shake = 0, nitro = 100;
-let stats, result, buttons = [], last = 0, raf = 0, drag = -1, bound = false, camA = 0, spin = 0, audio = null, puffI = 0;
+let stats, result, buttons = [], last = 0, raf = 0, drag = -1, bound = false, camA = 0, spin = 0, audio = null, puffI = 0, rainMesh = null, rainDrops = [];
 const pointers = new Map(), keys = {};
 
 const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
@@ -93,6 +93,15 @@ function buildWorld() {
   const half = cfg.roadWidth * SC / 2, T = THEMES[sel.track % THEMES.length];
   buildScenery(world, path, half, sel.track % THEMES.length);
   const weather = WEATHER[sel.weather || 0] || WEATHER[0];
+  dispose(rainMesh); rainMesh = null; rainDrops = [];
+  if ((sel.weather || 0) === 1) {
+    const positions = new Float32Array(520 * 6);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const material = new THREE.LineBasicMaterial({ color: '#bfdbfe', transparent: true, opacity: 0.58 });
+    rainMesh = new THREE.LineSegments(geo, material); rainMesh.frustumCulled = false; scene.add(rainMesh);
+    for (let i = 0; i < 520; i++) rainDrops.push({ x: (Math.random() - 0.5) * 58, y: Math.random() * 42, z: (Math.random() - 0.5) * 58 });
+  }
   const sky = weather.sky || T.sky;
   scene.background.set(sky); scene.fog.color.set(weather.fog || sky);
   scene.fog.near = weather.fogNear; scene.fog.far = weather.fogFar;
@@ -126,6 +135,19 @@ function mark(ax, az, bx, bz) {
   skidCount = Math.min(1200, skidCount + 1);
   skid.geometry.setDrawRange(0, skidCount * 6);
 }
+function updateRain(dt) {
+  if (!rainMesh || !rainDrops.length) return;
+  const center = car || path[0] || { x: 0, z: 0 };
+  const a = rainMesh.geometry.attributes.position;
+  rainDrops.forEach((p, i) => {
+    p.y -= dt * 48; p.x += dt * 5;
+    if (p.y < 0) { p.y = 26 + Math.random() * 24; p.x = (Math.random() - 0.5) * 58; p.z = (Math.random() - 0.5) * 58; }
+    const j = i * 6, x = center.x + p.x, z = center.z + p.z;
+    a.setXYZ(i * 2, x, p.y, z); a.setXYZ(i * 2 + 1, x - 0.22, p.y + 1.25, z + 0.08);
+  });
+  a.needsUpdate = true;
+}
+
 function makeSmoke() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 32);
@@ -663,6 +685,7 @@ function frame(ts) {
       p.s.material.opacity = Math.max(0, p.t) * 0.5;
       p.s.visible = p.t > 0;
     }
+    updateRain(dt);
     renderer.render(scene, camera);
     // Les boutons de conduite sont relus par update() avant d'etre redessines.
     buttons = [];
