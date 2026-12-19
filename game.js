@@ -24,7 +24,7 @@ const WEATHER = [
 ];
 
 let cfg, mode, state = 'menu';
-let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D' };
+let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, manual: false, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D' };
 let path = [], clips = [], car, rival, mine, other, world, smoke = [], skid, skidN = 0, skidCount = 0;
 let score = 0, combo = 0, mult = 1, grace = 0, time = 0, wait = 0, flash = '', flashT = 0, top = [], near2 = false, shake = 0, nitro = 100;
 let stats, result, buttons = [], last = 0, raf = 0, drag = -1, bound = false, camA = 0, spin = 0, audio = null, puffI = 0, rainMesh = null, rainDrops = [];
@@ -311,6 +311,12 @@ function update(dt) {
   if (hand && speed > 8) car.drifting = true;
   if (gas && steer && speed > 22) car.drifting = true;
   const slip = Math.atan2(lat, Math.abs(fwd) + 0.001);
+  if (sel.manual) {
+    if (keys.e && !keys._eLatch) { car.gear = Math.min(6, car.gear + 1); keys._eLatch = true; }
+    if (!keys.e) keys._eLatch = false;
+    if (keys.q && !keys._qLatch) { car.gear = Math.max(1, car.gear - 1); keys._qLatch = true; }
+    if (!keys.q) keys._qLatch = false;
+  }
   let target = steer * turn * Math.min(1, speed / 12) * (car.drifting ? 1.3 : 1) * (fwd < -1 ? -1 : 1);
   if (speed > 6) target += slip * (Math.abs(slip) > lock ? 3.8 : 0.9);
   car.yaw += (target - car.yaw) * Math.min(1, dt * 7);
@@ -394,8 +400,9 @@ function update(dt) {
   mine.userData.body.rotation.x = -car.roll;
   pose(mine, car.x, car.z, car.a, wheel, fwd, dt);
   const ratio = Math.min(0.999, speed / max), prev = car.gear;
-  car.gear = 1 + Math.floor(ratio * 5);
-  car.rpm = Math.min(1, 0.25 + (ratio * 5 % 1) * 0.6 + (gas && sliding ? 0.15 : 0));
+  if (!sel.manual) car.gear = 1 + Math.floor(ratio * 5);
+  const gearRatio = Math.min(1, ratio * 6 / Math.max(1, car.gear));
+  car.rpm = Math.min(1, 0.2 + gearRatio * 0.68 + (gas && sliding ? 0.12 : 0));
   if (car.gear > prev) window.lib.haptics.play({ intensity: 0.4, sharpness: 0.4 });
   sound(car.rpm, true, sliding ? 0.09 : 0);
   follow3d(speed, dt);
@@ -405,6 +412,11 @@ function update(dt) {
 
 function pose(obj, x, z, a, wheel, v, dt) {
   obj.position.set(x, 0, z); obj.rotation.y = -a;
+  const body = obj.userData.body;
+  if (body) {
+    body.rotation.z = clamp(wheel * 0.11, 0.14);
+    body.position.y = 0.035 + Math.min(0.07, Math.abs(v) * 0.0012);
+  }
   for (const w of obj.userData.wheels) {
     if (w.front) w.pivot.rotation.y = -wheel;
     w.roll.rotation.z -= v * dt / 0.43;
@@ -428,7 +440,7 @@ const EN = {
   'Série': 'Stock', 'Gros turbo': 'Big turbo', 'Swap 6 cyl.': '6-cyl swap', 'Rue': 'Street', 'Compétition': 'Competition',
   'MAIN': 'E-BRAKE', 'FREIN': 'BRAKE', 'GAZ': 'GAS', 'PARTEZ !': 'GO!', 'COMBO PERDU': 'COMBO LOST', 'CORDE +300': 'CLIP +300', 'TANDEM x2': 'TANDEM x2',
   'NOTE DES JUGES': 'JUDGES SCORE', 'Angle': 'Angle', 'Fluidité': 'Flow', 'Proximité': 'Proximity',
-  'Difficulté': 'Difficulty', 'Classique': 'Classic', 'Expert': 'Expert', 'Circuit': 'Track', 'MÉTÉO : SEC': 'WEATHER: CLEAR', 'MÉTÉO : PLUIE': 'WEATHER: RAIN', 'MÉTÉO : BRUME': 'WEATHER: FOG', 'MÉTÉO : NUIT': 'WEATHER: NIGHT',
+  'Difficulté': 'Difficulty', 'Classique': 'Classic', 'Expert': 'Expert', 'Circuit': 'Track', 'BOÎTE : AUTO': 'GEARBOX: AUTO', 'BOÎTE : MANUELLE': 'GEARBOX: MANUAL', 'MÉTÉO : SEC': 'WEATHER: CLEAR', 'MÉTÉO : PLUIE': 'WEATHER: RAIN', 'MÉTÉO : BRUME': 'WEATHER: FOG', 'MÉTÉO : NUIT': 'WEATHER: NIGHT',
   'ACHETER ': 'BUY ', 'Record': 'Best', 'Réglages': 'Settings', 'Durée (s)': 'Duration (s)',
   'Largeur de route': 'Road width', 'Tandem': 'Tandem', 'Solo': 'Solo', 'MAX': 'MAX',
   'Moteur : ': 'Engine: ', 'Kit angle : ': 'Angle kit: ', 'Pneus : ': 'Tires: ',
@@ -488,6 +500,10 @@ function drawPlay() {
   text(String(score), 154, 70, 52);
   text(String(Math.max(0, Math.ceil(time))), 360, 70, 60, time < 10 ? '#f87171' : '#fff');
   btn('view', 40, 850, 90, 80, '🎥', DARK, 36, () => { sel.view = (sel.view + 1) % VIEWS.length; });
+  if (sel.manual) {
+    btn('shiftUp', 250, 850, 92, 76, '▲', '#0f766e', 42, () => { car.gear = Math.min(6, car.gear + 1); window.lib.haptics.play('tap'); });
+    btn('shiftDown', 250, 935, 92, 76, '▼', '#9f1239', 42, () => { car.gear = Math.max(1, car.gear - 1); window.lib.haptics.play('tap'); });
+  }
   btn('pause', 40, 750, 90, 70, 'Ⅱ', '#334155', 42, () => { state = 'pause'; sound(0, false, 0); window.lib.haptics.stop(); });
   panel(526, 1080, 170, 170, 'rgba(0,0,0,.45)');
   const xs = path.map(p => p.x), zs = path.map(p => p.z);
@@ -538,6 +554,7 @@ function drawMenu() {
   btn('lang', 250, 250, 220, 70, sel.lang === 'en' ? 'English' : 'Français', DARK, 32, () => { sel.lang = sel.lang === 'en' ? 'fr' : 'en'; save(); });
   btn('share', 470, 250, 230, 70, 'PARTAGER', '#0e7490', 25, () => { try { window.lib.share?.({ title: 'Roi du Drift', description: sel.lang === 'en' ? 'Enter the championship and become the drift king!' : 'Entre dans le championnat et deviens le roi du drift !', text: sel.lang === 'en' ? 'Play Roi du Drift!' : 'Découvre Roi du Drift !' }); } catch (e) { say(sel.lang === 'en' ? 'SHARING UNAVAILABLE' : 'PARTAGE INDISPONIBLE'); } });
   btn('difficulty', 210, 350, 300, 76, 'Difficulté : ' + (sel.difficulty ? 'Expert' : 'Classique'), '#334155', 30, () => { sel.difficulty = sel.difficulty ? 0 : 1; save(); });
+  btn('gearMode', 210, 535, 300, 68, (sel.lang === 'en' ? 'GEARBOX: ' : 'BOÎTE : ') + (sel.manual ? (sel.lang === 'en' ? 'MANUAL' : 'MANUELLE') : (sel.lang === 'en' ? 'AUTO' : 'AUTO')), '#475569', 27, () => { sel.manual = !sel.manual; save(); });
   btn('weather', 210, 445, 300, 68, (sel.lang === 'en' ? 'WEATHER: ' : 'MÉTÉO : ') + (sel.lang === 'en' ? ['CLEAR','RAIN','FOG','NIGHT'][sel.weather || 0] : ['SEC','PLUIE','BRUME','NUIT'][sel.weather || 0]), '#0f766e', 27, () => { sel.weather = ((sel.weather || 0) + 1) % WEATHER.length; buildWorld(); save(); });
   const owned = sel.owned.includes(sel.car), spec = CARS[sel.car];
   btn('prev', 30, 800, 100, 100, '◀', DARK, 40, change(() => sel.car = (sel.car + CARS.length - 1) % CARS.length));
