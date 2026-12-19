@@ -610,7 +610,8 @@ function drawEdit() {
 
 function pos(e) {
   const r = hud.getBoundingClientRect();
-  return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  // Convertit les coordonnées écran en coordonnées du canvas tourné de 90°.
+  return { x: (e.clientY - r.top) * W / r.height, y: (r.right - e.clientX) * H / r.width };
 }
 function bind() {
   if (bound) return;
