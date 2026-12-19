@@ -78,6 +78,15 @@ export function makeCar(o) {
       (r1 + f1) / 2, (s.roof + base) / 2, side * 0.745);
   }
   box(body, f1 - r1 + 0.12, 0.1, 1.6, paint, (r1 + f1) / 2, s.roof + 0.05, 0);
+  // Habitacle visible depuis la nouvelle caméra intérieure.
+  box(body, 0.95, 0.16, 1.48, dark, 0.48, 1.02, 0);
+  box(body, 0.34, 0.34, 0.16, black, 0.15, 1.22, 0);
+  const steering = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.045, 8, 22), black);
+  steering.rotation.y = Math.PI / 2;
+  steering.position.set(0.08, 1.28, 0);
+  body.add(steering);
+  box(body, 0.3, 0.055, 0.055, rim, 0.08, 1.28, 0);
+  box(body, 0.1, 0.52, 0.72, black, -0.62, 0.78, 0);
   for (const z of [-0.79, 0.79]) box(body, 0.1, s.roof - base, 0.05, paint, (r1 + f1) / 2 - 0.2, (s.roof + base) / 2, z);
 
   // Phares, feux, calandre, plaques, retroviseurs, echappements
