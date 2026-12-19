@@ -11,7 +11,10 @@ export const CARS = [
   { name: 'Vortex GT-R', price: 16000, max: 57, acc: 24, turn: 2.45, grip: 1.55, len: 4.6, hood: 0.94, deck: 1.1, roof: 1.58, cab: [-1.62, -0.72, 0.22, 1.0] },
   { name: 'Tempête X', price: 22000, max: 59, acc: 25, turn: 2.55, grip: 1.42, len: 4.5, hood: 0.92, deck: 1.08, roof: 1.55, cab: [-1.58, -0.7, 0.18, 0.98] },
   { name: 'Phantom V8', price: 28000, max: 62, acc: 27, turn: 2.15, grip: 1.7, len: 4.9, hood: 1.12, deck: 1.16, roof: 1.68, cab: [-1.55, -0.82, 0.38, 1.12] },
-  { name: 'Éclipse Drift', price: 36000, max: 65, acc: 29, turn: 2.65, grip: 1.48, len: 4.35, hood: 0.88, deck: 1.02, roof: 1.48, cab: [-1.6, -0.78, 0.12, 0.92] }
+  { name: 'Éclipse Drift', price: 36000, max: 65, acc: 29, turn: 2.65, grip: 1.48, len: 4.35, hood: 0.88, deck: 1.02, roof: 1.48, cab: [-1.6, -0.78, 0.12, 0.92] },
+  { name: 'Apex RZ', price: 44000, max: 68, acc: 30, turn: 2.72, grip: 1.52, len: 4.25, hood: 0.86, deck: 1.0, roof: 1.5, cab: [-1.55, -0.74, 0.14, 0.9] },
+  { name: 'Kobra 4X', price: 52000, max: 66, acc: 32, turn: 2.35, grip: 1.82, len: 4.85, hood: 1.08, deck: 1.12, roof: 1.72, cab: [-1.62, -0.86, 0.3, 1.05] },
+  { name: 'Raptor S', price: 60000, max: 72, acc: 34, turn: 2.48, grip: 1.66, len: 4.65, hood: 0.96, deck: 1.1, roof: 1.6, cab: [-1.6, -0.75, 0.22, 1.0] }
 ];
 
 const gloss = c => new THREE.MeshPhysicalMaterial({
