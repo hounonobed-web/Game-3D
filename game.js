@@ -353,6 +353,8 @@ function update(dt) {
   const steer = ((held('right') || keys.ArrowRight) ? 1 : 0) - ((held('left') || keys.ArrowLeft) ? 1 : 0);
   const gas = held('gas') || keys.ArrowUp, brake = held('brake') || keys.ArrowDown, hand = held('hand') || keys[' '], boost = held('boost') || keys.Shift;
   for (const lamp of mine.userData.brakeLights || []) lamp.material.emissiveIntensity = brake ? 3.2 : 0.35;
+  const nitroActive = boost && gas && nitro > 0;
+  for (const pair of mine.userData.exhaustFlames || []) { pair.flame.visible = pair.core.visible = nitroActive; if (nitroActive) { const pulse = 0.78 + Math.random() * 0.55; pair.flame.scale.setScalar(pulse); pair.core.scale.setScalar(pulse * 0.82); } }
   let fx = Math.cos(car.a), fz = Math.sin(car.a);
   let fwd = car.vx * fx + car.vz * fz, lat = -car.vx * fz + car.vz * fx;
   let speed = Math.hypot(car.vx, car.vz);
