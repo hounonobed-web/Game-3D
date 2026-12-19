@@ -27,10 +27,11 @@ const CYCLE_DAY = new THREE.Color('#87ceeb'), CYCLE_NIGHT = new THREE.Color('#08
 let cycleTime = 0;
 
 let cfg, mode, state = 'menu';
-let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, manual: false, practice: false, championship: false, champRound: 0, champPoints: 0, damage: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D' };
+let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, manual: false, practice: false, timeTrial: false, championship: false, champRound: 0, champPoints: 0, timeTrialRecords: [], damage: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D' };
 let path = [], clips = [], car, rival, mine, other, world, smoke = [], skid, skidN = 0, skidCount = 0;
 let score = 0, combo = 0, mult = 1, grace = 0, time = 0, wait = 0, flash = '', flashT = 0, top = [], near2 = false, shake = 0, nitro = 100;
 let stats, result, buttons = [], last = 0, raf = 0, drag = -1, bound = false, camA = 0, spin = 0, audio = null, puffI = 0, rainMesh = null, rainDrops = [];
+let tt = { elapsed: 0, lap: 1, prevIndex: 0, bestLap: 0, lastLap: 0, started: false };
 const pointers = new Map(), keys = {};
 
 const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
@@ -203,10 +204,11 @@ function startRace() {
   const a = path[0];
   car = { x: a.x, z: a.z, a: a.a, vx: 0, vz: 0, yaw: 0, slip: 0, drifting: false, wall: 0, last: null, gear: 1, rpm: 0, roll: 0, damage: sel.damage || 0 };
   rival = { u: 14, x: path[14].x, z: path[14].z, a: path[14].a, ang: 0 };
-  other.visible = sel.tandem;
+  other.visible = sel.tandem && !sel.timeTrial;
   stats = { angle: 0, speed: 0, chain: 0, drift: 0, tandem: 0 };
   camA = a.a; cycleTime = 0; score = 0; combo = 0; mult = 1; grace = 0; flashT = 0; near2 = false; shake = 0;
   time = cfg.duration * (sel.difficulty ? 0.78 : 1); wait = 3; nitro = 100; state = 'play';
+  tt = { elapsed: 0, lap: 1, prevIndex: 0, bestLap: 0, lastLap: 0, started: false };
   pose(mine, car.x, car.z, car.a, 0, 0, 0); pose(other, rival.x, rival.z, rival.a, 0, 0, 0);
   save();
 }
@@ -227,6 +229,15 @@ function lose() {
 async function finish() {
   bank();
   state = 'end';
+  if (sel.timeTrial) {
+    sound(0, false, 0); window.lib.haptics.stop(); window.lib.haptics.play('success');
+    if (!Array.isArray(sel.timeTrialRecords)) sel.timeTrialRecords = [];
+    const previous = sel.timeTrialRecords[sel.track] || 0;
+    const record = !previous || tt.elapsed < previous;
+    if (record) sel.timeTrialRecords[sel.track] = tt.elapsed;
+    result = { rank: 'TT', marks: [[sel.lang === 'en' ? 'Total time' : 'Temps total', Math.round(tt.elapsed * 10) / 10], [sel.lang === 'en' ? 'Best lap' : 'Meilleur tour', Math.round(tt.bestLap * 10) / 10]], cash: 0, unlocked: [], dailyBonus: 0, championship: null, timeTrial: { record, previous, elapsed: tt.elapsed } };
+    save(); return;
+  }
   sound(0, false, 0);
   window.lib.haptics.stop();
   window.lib.haptics.play('success');
@@ -367,10 +378,26 @@ function update(dt) {
   speed = Math.hypot(car.vx, car.vz);
   if (!hand && Math.abs(car.slip) < 0.12) car.drifting = false;
 
-  let best = 1e9, near = path[0];
-  for (const q of path) {
-    const d = (q.x - car.x) ** 2 + (q.z - car.z) ** 2;
-    if (d < best) { best = d; near = q; }
+  let best = 1e9, near = path[0], nearIndex = 0;
+  for (let pi = 0; pi < path.length; pi++) {
+    const q = path[pi], d = (q.x - car.x) ** 2 + (q.z - car.z) ** 2;
+    if (d < best) { best = d; near = q; nearIndex = pi; }
+  }
+  if (sel.timeTrial) {
+    if (!tt.started) { tt.started = true; tt.prevIndex = nearIndex; }
+    else {
+      tt.elapsed += dt;
+      if (tt.prevIndex > path.length * 0.9 && nearIndex < path.length * 0.1) {
+        tt.lastLap = tt.elapsed - (tt.lap > 1 ? tt.lastSplit : 0);
+        tt.lastSplit = tt.elapsed;
+        if (!tt.bestLap || tt.lastLap < tt.bestLap) tt.bestLap = tt.lastLap;
+        tt.lap++;
+        window.lib.haptics.play('success');
+        if (tt.lap > 3) { finish(); return; }
+        say((sel.lang === 'en' ? 'LAP ' : 'TOUR ') + (tt.lap - 1) + '/3');
+      }
+      tt.prevIndex = nearIndex;
+    }
   }
   const dist = Math.sqrt(best), limit = cfg.roadWidth * SC / 2 + 0.8;
   car.wall -= dt;
@@ -383,7 +410,7 @@ function update(dt) {
   }
 
   near2 = false;
-  if (sel.tandem) {
+  if (sel.tandem && !sel.timeTrial) {
     const i = Math.floor(rival.u) % path.length, q = path[i];
     const gap = Math.hypot(rival.x - car.x, rival.z - car.z);
     const pace = gap > 35 ? 13 : gap < 8 ? 28 : 22;
@@ -438,7 +465,7 @@ function update(dt) {
   sound(car.rpm, true, sliding ? 0.09 : 0);
   follow3d(speed, dt);
   flashT -= dt;
-  if (!sel.practice) { time -= dt; if (time <= 0) finish(); }
+  if (!sel.practice && !sel.timeTrial) { time -= dt; if (time <= 0) finish(); }
 }
 
 function pose(obj, x, z, a, wheel, v, dt) {
@@ -454,6 +481,7 @@ function pose(obj, x, z, a, wheel, v, dt) {
   }
 }
 
+function formatClock(seconds) { const m = Math.floor(seconds / 60), sec = seconds % 60; return String(m).padStart(2, '0') + ':' + sec.toFixed(2).padStart(5, '0'); }
 function panel(x, y, w, h, color, r = 22) {
   g.fillStyle = color; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill();
 }
@@ -529,7 +557,7 @@ function control(id, x, y, w, h, kind, label, active) {
 function drawPlay() {
   panel(24, 24, 260, 90, 'rgba(0,0,0,.58)');
   text(String(score), 154, 70, 52);
-  text(sel.practice ? (sel.lang === 'en' ? 'FREE' : 'LIBRE') : String(Math.max(0, Math.ceil(time))), 360, 70, 60, !sel.practice && time < 10 ? '#f87171' : '#fff');
+  text(sel.timeTrial ? (tt.lap > 3 ? '3/3' : tt.lap + '/3') + ' • ' + formatClock(tt.elapsed) : sel.practice ? (sel.lang === 'en' ? 'FREE' : 'LIBRE') : String(Math.max(0, Math.ceil(time))), 360, 70, sel.timeTrial ? 34 : 60, !sel.practice && !sel.timeTrial && time < 10 ? '#f87171' : '#fff');
   if ((car.damage || 0) > 0) {
     text((sel.lang === 'en' ? 'DAMAGE' : 'DÉGÂTS') + ' ' + Math.round(car.damage) + '%', 160, 145, 23, '#fca5a5');
     panel(55, 165, 210, 13, '#334155', 7); panel(55, 165, 210 * car.damage / 100, 13, '#ef4444', 7);
@@ -590,8 +618,9 @@ function drawMenu() {
   btn('share', 470, 250, 230, 70, 'PARTAGER', '#0e7490', 25, () => { try { window.lib.share?.({ title: 'Roi du Drift', description: sel.lang === 'en' ? 'Enter the championship and become the drift king!' : 'Entre dans le championnat et deviens le roi du drift !', text: sel.lang === 'en' ? 'Play Roi du Drift!' : 'Découvre Roi du Drift !' }); } catch (e) { say(sel.lang === 'en' ? 'SHARING UNAVAILABLE' : 'PARTAGE INDISPONIBLE'); } });
   btn('difficulty', 210, 350, 300, 76, 'Difficulté : ' + (sel.difficulty ? 'Expert' : 'Classique'), '#334155', 30, () => { sel.difficulty = sel.difficulty ? 0 : 1; save(); });
   btn('gearMode', 210, 535, 300, 68, (sel.lang === 'en' ? 'GEARBOX: ' : 'BOÎTE : ') + (sel.manual ? (sel.lang === 'en' ? 'MANUAL' : 'MANUELLE') : (sel.lang === 'en' ? 'AUTO' : 'AUTO')), '#475569', 27, () => { sel.manual = !sel.manual; save(); });
-  btn('practice', 210, 620, 300, 68, (sel.lang === 'en' ? 'MODE: ' : 'MODE : ') + (sel.practice ? (sel.lang === 'en' ? 'PRACTICE' : 'ENTRAÎNEMENT') : (sel.lang === 'en' ? 'CAREER' : 'CARRIÈRE')), '#0369a1', 25, () => { sel.practice = !sel.practice; if (sel.practice) sel.championship = false; save(); });
-  btn('championship', 210, 700, 300, 62, (sel.lang === 'en' ? 'CHAMPIONSHIP: ' : 'CHAMPIONNAT : ') + (sel.championship ? 'ON' : 'OFF'), '#7c2d12', 24, () => { sel.championship = !sel.championship; if (sel.championship) sel.practice = false; if (!sel.championship) { sel.champRound = 0; sel.champPoints = 0; } save(); });
+  const modeLabel = sel.timeTrial ? (sel.lang === 'en' ? 'TIME TRIAL' : 'CONTRE-LA-MONTRE') : sel.practice ? (sel.lang === 'en' ? 'PRACTICE' : 'ENTRAÎNEMENT') : (sel.lang === 'en' ? 'CAREER' : 'CARRIÈRE');
+  btn('mode', 210, 620, 300, 68, (sel.lang === 'en' ? 'MODE: ' : 'MODE : ') + modeLabel, '#0369a1', 24, () => { if (!sel.practice && !sel.timeTrial) { sel.practice = true; sel.timeTrial = false; } else if (sel.practice) { sel.practice = false; sel.timeTrial = true; } else { sel.practice = false; sel.timeTrial = false; } if (sel.practice || sel.timeTrial) sel.championship = false; save(); });
+  btn('championship', 210, 700, 300, 62, (sel.lang === 'en' ? 'CHAMPIONSHIP: ' : 'CHAMPIONNAT : ') + (sel.championship ? 'ON' : 'OFF'), '#7c2d12', 24, () => { sel.championship = !sel.championship; if (sel.championship) { sel.practice = false; sel.timeTrial = false; } if (!sel.championship) { sel.champRound = 0; sel.champPoints = 0; } save(); });
   if ((sel.damage || 0) > 0) {
     const repairCost = Math.ceil(sel.damage / 20) * 250;
     btn('repair', 210, 770, 300, 54, (sel.lang === 'en' ? 'REPAIR ' : 'RÉPARER ') + repairCost + ' 🪙', sel.cash >= repairCost ? '#b91c1c' : '#475569', 25, () => {
@@ -666,7 +695,7 @@ function drawPause() {
 
 function drawEnd() {
   panel(0, 0, W, H, 'rgba(2,6,23,.82)', 0);
-  text('NOTE DES JUGES', W / 2, 100, 50, '#facc15');
+  text(sel.timeTrial ? (sel.lang === 'en' ? 'TIME TRIAL' : 'CONTRE-LA-MONTRE') : (sel.lang === 'en' ? 'JUDGES SCORE' : 'NOTE DES JUGES'), W / 2, 100, 50, '#facc15');
   text(result.rank, W / 2, 230, 170, result.rank === 'S' ? '#facc15' : '#22d3ee');
   text(String(score), W / 2, 365, 80);
   result.marks.forEach(([n, v], i) => {
@@ -675,7 +704,8 @@ function drawEnd() {
     panel(280, y - 10, 300, 20, '#1f2937', 10); panel(280, y - 10, Math.max(8, 3 * v), 20, '#f97316', 10);
     text(String(v), 640, y, 30);
   });
-  text('+' + result.cash + ' 🪙', W / 2, 690, 50, '#facc15');
+  if (result.timeTrial) text((sel.lang === 'en' ? 'BEST TOTAL: ' : 'RECORD TOTAL : ') + formatClock(result.timeTrial.elapsed) + (result.timeTrial.record ? '  ★' : ''), W / 2, 690, 28, '#facc15');
+  else text('+' + result.cash + ' 🪙', W / 2, 690, 50, '#facc15');
   if (result.dailyBonus) text((sel.lang === 'en' ? 'DAILY CHALLENGE BONUS' : 'BONUS DÉFI DU JOUR') + '  +' + result.dailyBonus + ' 🪙', W / 2, 720, 24, '#4ade80');
   if (result.unlocked?.length) {
     text(sel.lang === 'en' ? 'NEW ACHIEVEMENT!' : 'NOUVEL EXPLOIT !', W / 2, 750, 30, '#facc15');
