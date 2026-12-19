@@ -111,6 +111,8 @@ function buildWorld() {
   scene.fog.near = weather.fogNear; scene.fog.far = weather.fogFar;
   sun.intensity = T.light * weather.sun; hemi.intensity = T.light * 0.9 * weather.hemi;
   renderer.toneMappingExposure = weather.exposure;
+  const roadSurface = world.userData.roadSurface;
+  if (roadSurface?.material) { const wet = (sel.weather || 0) === 1; roadSurface.material.roughness = wet ? 0.28 : 0.94; roadSurface.material.metalness = wet ? 0.16 : 0.02; roadSurface.material.needsUpdate = true; }
   clips = [];
   const flag = new THREE.ConeGeometry(0.7, 1.6, 8);
   for (let i = 24; i < path.length - 6; i += 30) {
@@ -474,13 +476,17 @@ function update(dt) {
 function pose(obj, x, z, a, wheel, v, dt) {
   obj.position.set(x, 0, z); obj.rotation.y = -a;
   const body = obj.userData.body;
+  const wheels = obj.userData.wheels || [];
   if (body) {
     body.rotation.z = clamp(wheel * 0.11, 0.14);
-    body.position.y = 0.035 + Math.min(0.07, Math.abs(v) * 0.0012);
+    const suspensionPulse = wheels.length ? Math.abs(Math.sin(wheels[0].roll.rotation.z * 1.8)) : 0;
+    body.position.y = 0.035 + Math.min(0.07, Math.abs(v) * 0.0012) + suspensionPulse * 0.012;
   }
-  for (const w of obj.userData.wheels) {
+  for (const w of wheels) {
     if (w.front) w.pivot.rotation.y = -wheel;
     w.roll.rotation.z -= v * dt / 0.43;
+    const travel = Math.sin(w.roll.rotation.z * 1.8 + w.phase) * Math.min(0.045, Math.abs(v) * 0.0008);
+    w.pivot.position.y = w.baseY + travel;
   }
 }
 
