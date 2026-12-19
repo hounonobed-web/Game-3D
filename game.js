@@ -249,7 +249,8 @@ async function finish() {
     ['rain_master', (sel.lang === 'en' ? 'Rain master' : 'Maître de la pluie'), (sel.weather || 0) === 1 && stats.drift >= 30, 450],
     ['night_driver', (sel.lang === 'en' ? 'Night driver' : 'Pilote nocturne'), (sel.weather || 0) === 3 && score >= 2500, 350],
     ['veteran_25', (sel.lang === 'en' ? 'Drift veteran' : 'Vétéran du drift'), (sel.races || 0) + 1 >= 25, 600],
-    ['track_collector', (sel.lang === 'en' ? 'Track explorer' : 'Explorateur de circuits'), (sel.best || []).filter(v => v > 0).length + ((sel.best?.[sel.track] || 0) === 0 ? 1 : 0) >= 8, 700]
+    ['track_collector', (sel.lang === 'en' ? 'Track explorer' : 'Explorateur de circuits'), (sel.best || []).filter(v => v > 0).length + ((sel.best?.[sel.track] || 0) === 0 ? 1 : 0) >= 8, 700],
+    ['clean_run', (sel.lang === 'en' ? 'Clean run' : 'Course propre'), (car.damage || 0) === 0, 250]
   ];
   for (const [id, label, ok, reward] of checks) if (ok && !earned.has(id)) { earned.add(id); unlocked.push({ label, reward }); }
   sel.achievements = [...earned];
@@ -276,6 +277,11 @@ async function finish() {
       sel.champRound = 0; sel.champPoints = 0;
     }
   }
+  if (championship?.completed && !earned.has('champion')) {
+    earned.add('champion'); unlocked.push({ label: sel.lang === 'en' ? 'Drift champion' : 'Champion de drift', reward: 750 });
+    championship.reward += 750; sel.cash += 750;
+  }
+  sel.achievements = [...earned];
   result = { cash, marks, rank, unlocked, dailyBonus, championship };
   sel.cash += cash;
   sel.races = (sel.races || 0) + 1;
@@ -465,7 +471,7 @@ const EN = {
   'Série': 'Stock', 'Gros turbo': 'Big turbo', 'Swap 6 cyl.': '6-cyl swap', 'Rue': 'Street', 'Compétition': 'Competition',
   'MAIN': 'E-BRAKE', 'FREIN': 'BRAKE', 'GAZ': 'GAS', 'PARTEZ !': 'GO!', 'COMBO PERDU': 'COMBO LOST', 'CORDE +300': 'CLIP +300', 'TANDEM x2': 'TANDEM x2',
   'NOTE DES JUGES': 'JUDGES SCORE', 'Angle': 'Angle', 'Fluidité': 'Flow', 'Proximité': 'Proximity',
-  'Difficulté': 'Difficulty', 'Classique': 'Classic', 'Expert': 'Expert', 'Circuit': 'Track', 'BOÎTE : AUTO': 'GEARBOX: AUTO', 'BOÎTE : MANUELLE': 'GEARBOX: MANUAL', 'MODE : CARRIÈRE': 'MODE: CAREER', 'MODE : ENTRAÎNEMENT': 'MODE: PRACTICE', 'CHAMPIONNAT : OFF': 'CHAMPIONSHIP: OFF', 'CHAMPIONNAT : ON': 'CHAMPIONSHIP: ON', 'DÉGÂTS': 'DAMAGE', 'RÉPARER ': 'REPAIR ', 'MÉTÉO : SEC': 'WEATHER: CLEAR', 'MÉTÉO : PLUIE': 'WEATHER: RAIN', 'MÉTÉO : BRUME': 'WEATHER: FOG', 'MÉTÉO : NUIT': 'WEATHER: NIGHT', 'MÉTÉO : JOUR/NUIT': 'WEATHER: DAY/NIGHT',
+  'Difficulté': 'Difficulty', 'Classique': 'Classic', 'Expert': 'Expert', 'Circuit': 'Track', 'BOÎTE : AUTO': 'GEARBOX: AUTO', 'BOÎTE : MANUELLE': 'GEARBOX: MANUAL', 'MODE : CARRIÈRE': 'MODE: CAREER', 'MODE : ENTRAÎNEMENT': 'MODE: PRACTICE', 'CHAMPIONNAT : OFF': 'CHAMPIONSHIP: OFF', 'CHAMPIONNAT : ON': 'CHAMPIONSHIP: ON', 'DÉGÂTS': 'DAMAGE', 'RÉPARER ': 'REPAIR ', 'Course propre': 'Clean run', 'Champion de drift': 'Drift champion', 'MÉTÉO : SEC': 'WEATHER: CLEAR', 'MÉTÉO : PLUIE': 'WEATHER: RAIN', 'MÉTÉO : BRUME': 'WEATHER: FOG', 'MÉTÉO : NUIT': 'WEATHER: NIGHT', 'MÉTÉO : JOUR/NUIT': 'WEATHER: DAY/NIGHT',
   'ACHETER ': 'BUY ', 'Record': 'Best', 'Réglages': 'Settings', 'Durée (s)': 'Duration (s)',
   'Largeur de route': 'Road width', 'Tandem': 'Tandem', 'Solo': 'Solo', 'MAX': 'MAX',
   'Moteur : ': 'Engine: ', 'Kit angle : ': 'Angle kit: ', 'Pneus : ': 'Tires: ',
@@ -675,7 +681,7 @@ function drawEnd() {
     text(sel.lang === 'en' ? 'NEW ACHIEVEMENT!' : 'NOUVEL EXPLOIT !', W / 2, 750, 30, '#facc15');
     text(result.unlocked.slice(0, 2).map(a => a.label + ' +' + a.reward).join('  •  '), W / 2, 790, 22, '#67e8f9');
   } else {
-    text((sel.lang === 'en' ? 'ACHIEVEMENTS' : 'EXPLOITS') + '  ' + (sel.achievements || []).length + '/9', W / 2, 760, 25, '#67e8f9');
+    text((sel.lang === 'en' ? 'ACHIEVEMENTS' : 'EXPLOITS') + '  ' + (sel.achievements || []).length + '/11', W / 2, 760, 25, '#67e8f9');
   }
   top.slice(0, 2).forEach((e, i) => {
     const y = 850 + i * 58;
