@@ -242,7 +242,11 @@ async function finish() {
     ['drift_30', (sel.lang === 'en' ? 'Drift specialist' : 'Spécialiste du drift'), stats.drift >= 30, 180],
     ['score_5000', (sel.lang === 'en' ? 'Score hunter' : 'Chasseur de score'), score >= 5000, 250],
     ['rank_s', (sel.lang === 'en' ? 'Perfect jury' : 'Note parfaite'), rank === 'S', 400],
-    ['races_10', (sel.lang === 'en' ? 'Regular driver' : 'Pilote régulier'), (sel.races || 0) + 1 >= 10, 350]
+    ['races_10', (sel.lang === 'en' ? 'Regular driver' : 'Pilote régulier'), (sel.races || 0) + 1 >= 10, 350],
+    ['rain_master', (sel.lang === 'en' ? 'Rain master' : 'Maître de la pluie'), (sel.weather || 0) === 1 && stats.drift >= 30, 450],
+    ['night_driver', (sel.lang === 'en' ? 'Night driver' : 'Pilote nocturne'), (sel.weather || 0) === 3 && score >= 2500, 350],
+    ['veteran_25', (sel.lang === 'en' ? 'Drift veteran' : 'Vétéran du drift'), (sel.races || 0) + 1 >= 25, 600],
+    ['track_collector', (sel.lang === 'en' ? 'Track explorer' : 'Explorateur de circuits'), (sel.best || []).filter(v => v > 0).length + ((sel.best?.[sel.track] || 0) === 0 ? 1 : 0) >= 8, 700]
   ];
   for (const [id, label, ok, reward] of checks) if (ok && !earned.has(id)) { earned.add(id); unlocked.push({ label, reward }); }
   sel.achievements = [...earned];
@@ -616,7 +620,7 @@ function drawEnd() {
     text(sel.lang === 'en' ? 'NEW ACHIEVEMENT!' : 'NOUVEL EXPLOIT !', W / 2, 750, 30, '#facc15');
     text(result.unlocked.slice(0, 2).map(a => a.label + ' +' + a.reward).join('  •  '), W / 2, 790, 22, '#67e8f9');
   } else {
-    text((sel.lang === 'en' ? 'ACHIEVEMENTS' : 'EXPLOITS') + '  ' + (sel.achievements || []).length + '/5', W / 2, 760, 25, '#67e8f9');
+    text((sel.lang === 'en' ? 'ACHIEVEMENTS' : 'EXPLOITS') + '  ' + (sel.achievements || []).length + '/9', W / 2, 760, 25, '#67e8f9');
   }
   top.slice(0, 2).forEach((e, i) => {
     const y = 850 + i * 58;
