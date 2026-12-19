@@ -40,7 +40,7 @@ jobs:
           import re
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           source = manifest.read_text()
-          source, count = re.subn(r"<activity\\b", '<activity android:screenOrientation="landscape"', source, count=1)
+          source, count = re.subn(r"<activity\b", '<activity android:screenOrientation="landscape"', source, count=1)
           if count != 1:
               raise SystemExit("Impossible de configurer l'orientation paysage dans AndroidManifest.xml")
           manifest.write_text(source)
