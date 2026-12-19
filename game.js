@@ -16,9 +16,15 @@ const UPGRADES = [
   { key: 'pneus', name: 'Pneus', steps: ['Rue', 'Semi', 'Sport', 'Compétition'], price: 500 }
 ];
 const VIEWS = [{ back: 11.5, y: 5.4 }, { back: 8, y: 3.2 }, { back: 19, y: 12 }];
+const WEATHER = [
+  { name: 'SEC', sky: null, fog: null, fogNear: 100, fogFar: 340, sun: 1, hemi: 1, exposure: 1.12 },
+  { name: 'PLUIE', sky: '#526579', fog: '#64748b', fogNear: 24, fogFar: 190, sun: 0.62, hemi: 0.8, exposure: 0.92 },
+  { name: 'BRUME', sky: '#a8b4bd', fog: '#a8b4bd', fogNear: 8, fogFar: 105, sun: 0.85, hemi: 1.1, exposure: 1.02 },
+  { name: 'NUIT', sky: '#070b20', fog: '#111827', fogNear: 35, fogFar: 220, sun: 0.32, hemi: 0.5, exposure: 0.78 }
+];
 
 let cfg, mode, state = 'menu';
-let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D' };
+let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D' };
 let path = [], clips = [], car, rival, mine, other, world, smoke = [], skid, skidN = 0, skidCount = 0;
 let score = 0, combo = 0, mult = 1, grace = 0, time = 0, wait = 0, flash = '', flashT = 0, top = [], near2 = false, shake = 0, nitro = 100;
 let stats, result, buttons = [], last = 0, raf = 0, drag = -1, bound = false, camA = 0, spin = 0, audio = null, puffI = 0;
@@ -86,8 +92,12 @@ function buildWorld() {
   world = new THREE.Group(); scene.add(world);
   const half = cfg.roadWidth * SC / 2, T = THEMES[sel.track % THEMES.length];
   buildScenery(world, path, half, sel.track % THEMES.length);
-  scene.background.set(T.sky); scene.fog.color.set(T.sky);
-  sun.intensity = T.light; hemi.intensity = T.light * 0.9;
+  const weather = WEATHER[sel.weather || 0] || WEATHER[0];
+  const sky = weather.sky || T.sky;
+  scene.background.set(sky); scene.fog.color.set(weather.fog || sky);
+  scene.fog.near = weather.fogNear; scene.fog.far = weather.fogFar;
+  sun.intensity = T.light * weather.sun; hemi.intensity = T.light * 0.9 * weather.hemi;
+  renderer.toneMappingExposure = weather.exposure;
   clips = [];
   const flag = new THREE.ConeGeometry(0.7, 1.6, 8);
   for (let i = 24; i < path.length - 6; i += 30) {
@@ -392,7 +402,7 @@ const EN = {
   'Série': 'Stock', 'Gros turbo': 'Big turbo', 'Swap 6 cyl.': '6-cyl swap', 'Rue': 'Street', 'Compétition': 'Competition',
   'MAIN': 'E-BRAKE', 'FREIN': 'BRAKE', 'GAZ': 'GAS', 'PARTEZ !': 'GO!', 'COMBO PERDU': 'COMBO LOST', 'CORDE +300': 'CLIP +300', 'TANDEM x2': 'TANDEM x2',
   'NOTE DES JUGES': 'JUDGES SCORE', 'Angle': 'Angle', 'Fluidité': 'Flow', 'Proximité': 'Proximity',
-  'Difficulté': 'Difficulty', 'Classique': 'Classic', 'Expert': 'Expert', 'Circuit': 'Track',
+  'Difficulté': 'Difficulty', 'Classique': 'Classic', 'Expert': 'Expert', 'Circuit': 'Track', 'MÉTÉO : SEC': 'WEATHER: CLEAR', 'MÉTÉO : PLUIE': 'WEATHER: RAIN', 'MÉTÉO : BRUME': 'WEATHER: FOG', 'MÉTÉO : NUIT': 'WEATHER: NIGHT',
   'ACHETER ': 'BUY ', 'Record': 'Best', 'Réglages': 'Settings', 'Durée (s)': 'Duration (s)',
   'Largeur de route': 'Road width', 'Tandem': 'Tandem', 'Solo': 'Solo', 'MAX': 'MAX',
   'Moteur : ': 'Engine: ', 'Kit angle : ': 'Angle kit: ', 'Pneus : ': 'Tires: ',
@@ -502,6 +512,7 @@ function drawMenu() {
   btn('lang', 250, 250, 220, 70, sel.lang === 'en' ? 'English' : 'Français', DARK, 32, () => { sel.lang = sel.lang === 'en' ? 'fr' : 'en'; save(); });
   btn('share', 470, 250, 230, 70, 'PARTAGER', '#0e7490', 25, () => { try { window.lib.share?.({ title: 'Roi du Drift', description: sel.lang === 'en' ? 'Enter the championship and become the drift king!' : 'Entre dans le championnat et deviens le roi du drift !', text: sel.lang === 'en' ? 'Play Roi du Drift!' : 'Découvre Roi du Drift !' }); } catch (e) { say(sel.lang === 'en' ? 'SHARING UNAVAILABLE' : 'PARTAGE INDISPONIBLE'); } });
   btn('difficulty', 210, 350, 300, 76, 'Difficulté : ' + (sel.difficulty ? 'Expert' : 'Classique'), '#334155', 30, () => { sel.difficulty = sel.difficulty ? 0 : 1; save(); });
+  btn('weather', 210, 445, 300, 68, (sel.lang === 'en' ? 'WEATHER: ' : 'MÉTÉO : ') + (sel.lang === 'en' ? ['CLEAR','RAIN','FOG','NIGHT'][sel.weather || 0] : ['SEC','PLUIE','BRUME','NUIT'][sel.weather || 0]), '#0f766e', 27, () => { sel.weather = ((sel.weather || 0) + 1) % WEATHER.length; buildWorld(); save(); });
   const owned = sel.owned.includes(sel.car), spec = CARS[sel.car];
   btn('prev', 30, 800, 100, 100, '◀', DARK, 40, change(() => sel.car = (sel.car + CARS.length - 1) % CARS.length));
   btn('next', 590, 800, 100, 100, '▶', DARK, 40, change(() => sel.car = (sel.car + 1) % CARS.length));
