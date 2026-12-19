@@ -29,7 +29,7 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 
 ## Modes de jeu et progression
 20. **Multijoueur en ligne** — À concevoir avec serveur, comptes, synchronisation et anti-triche ; ne pas simuler hors ligne.
-21. **Championnat** — À faire.
+21. **Championnat** — En place : championnat hors ligne de cinq manches, points selon le rang, circuits qui tournent et récompense finale ; tableau de classement dédié à enrichir.
 22. **Carrière** — Base en place : niveaux, argent, achats et exploits ; progression narrative à faire.
 23. **Entraînement** — En place : roulage libre sans compte à rebours, avec score et possibilité de quitter via pause.
 24. **Tandem** — Base en place : rival IA et score de proximité ; IA à perfectionner.
