@@ -235,7 +235,7 @@ async function finish() {
     const previous = sel.timeTrialRecords[sel.track] || 0;
     const record = !previous || tt.elapsed < previous;
     if (record) sel.timeTrialRecords[sel.track] = tt.elapsed;
-    result = { rank: 'TT', marks: [[sel.lang === 'en' ? 'Total time' : 'Temps total', Math.round(tt.elapsed * 10) / 10], [sel.lang === 'en' ? 'Best lap' : 'Meilleur tour', Math.round(tt.bestLap * 10) / 10]], cash: 0, unlocked: [], dailyBonus: 0, championship: null, timeTrial: { record, previous, elapsed: tt.elapsed } };
+    top = []; result = { rank: 'TT', marks: [], cash: 0, unlocked: [], dailyBonus: 0, championship: null, timeTrial: { record, previous, elapsed: tt.elapsed, bestLap: tt.bestLap } };
     save(); return;
   }
   sound(0, false, 0);
@@ -704,8 +704,10 @@ function drawEnd() {
     panel(280, y - 10, 300, 20, '#1f2937', 10); panel(280, y - 10, Math.max(8, 3 * v), 20, '#f97316', 10);
     text(String(v), 640, y, 30);
   });
-  if (result.timeTrial) text((sel.lang === 'en' ? 'BEST TOTAL: ' : 'RECORD TOTAL : ') + formatClock(result.timeTrial.elapsed) + (result.timeTrial.record ? '  ★' : ''), W / 2, 690, 28, '#facc15');
-  else text('+' + result.cash + ' 🪙', W / 2, 690, 50, '#facc15');
+  if (result.timeTrial) {
+    text((sel.lang === 'en' ? 'TOTAL: ' : 'TOTAL : ') + formatClock(result.timeTrial.elapsed) + (result.timeTrial.record ? '  ★ RECORD' : ''), W / 2, 680, 28, '#facc15');
+    text((sel.lang === 'en' ? 'BEST LAP: ' : 'MEILLEUR TOUR : ') + formatClock(result.timeTrial.bestLap), W / 2, 720, 25, '#67e8f9');
+  } else text('+' + result.cash + ' 🪙', W / 2, 690, 50, '#facc15');
   if (result.dailyBonus) text((sel.lang === 'en' ? 'DAILY CHALLENGE BONUS' : 'BONUS DÉFI DU JOUR') + '  +' + result.dailyBonus + ' 🪙', W / 2, 720, 24, '#4ade80');
   if (result.unlocked?.length) {
     text(sel.lang === 'en' ? 'NEW ACHIEVEMENT!' : 'NOUVEL EXPLOIT !', W / 2, 750, 30, '#facc15');
