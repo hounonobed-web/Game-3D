@@ -89,7 +89,7 @@ export function buildScenery(world, path, half, theme) {
   roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(roadUvs, 2));
   roadGeo.setIndex(roadIndices); roadGeo.computeVertexNormals();
   const roadSurface = new THREE.Mesh(roadGeo, new THREE.MeshStandardMaterial({ map: asphaltMap, roughness: 0.94, metalness: 0.02 }));
-  roadSurface.receiveShadow = true; world.add(roadSurface);
+  roadSurface.receiveShadow = true; world.add(roadSurface); world.userData.roadSurface = roadSurface;
 
   // Rochers et buissons instanciés pour donner de la profondeur aux bas-côtés.
   const rockGeo = new THREE.DodecahedronGeometry(1, 0);
