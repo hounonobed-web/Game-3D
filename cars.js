@@ -11,7 +11,9 @@ export const CARS = [
   { name: 'Vortex GT-R', price: 16000, max: 57, acc: 24, turn: 2.45, grip: 1.55, len: 4.6, hood: 0.94, deck: 1.1, roof: 1.58, cab: [-1.62, -0.72, 0.22, 1.0] }
 ];
 
-const gloss = c => new THREE.MeshPhongMaterial({ color: c, shininess: 110, specular: '#999999' });
+const gloss = c => new THREE.MeshPhysicalMaterial({
+  color: c, metalness: 0.38, roughness: 0.26, clearcoat: 0.92, clearcoatRoughness: 0.16
+});
 const flat = c => new THREE.MeshBasicMaterial({ color: c });
 function box(parent, w, h, d, m, x, y, z) {
   const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
@@ -41,6 +43,26 @@ export function makeCar(o) {
   const c = new THREE.Shape();
   c.moveTo(r0, base); c.lineTo(r1, s.roof); c.lineTo(f1, s.roof); c.lineTo(f0, base); c.closePath();
   extrude(body, c, 1.42, dark);
+  // Vitrages bleutes et reflets de carrosserie pour une silhouette plus automobile.
+  const glass = new THREE.Shape();
+  glass.moveTo(r0 + 0.13, base + 0.13);
+  glass.lineTo(r1 + 0.13, s.roof - 0.14);
+  glass.lineTo(f1 - 0.13, s.roof - 0.14);
+  glass.lineTo(f0 - 0.14, base + 0.13);
+  glass.closePath();
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: '#7dd3fc', metalness: 0.18, roughness: 0.12,
+    transparent: true, opacity: 0.62, side: THREE.DoubleSide
+  });
+  const glassGeo = new THREE.ShapeGeometry(glass);
+  for (const side of [-1, 1]) {
+    const pane = new THREE.Mesh(glassGeo, glassMat);
+    pane.position.z = side * 0.724;
+    pane.castShadow = false;
+    body.add(pane);
+    box(body, 0.075, s.roof - base - 0.18, 0.045, paint,
+      (r1 + f1) / 2, (s.roof + base) / 2, side * 0.745);
+  }
   box(body, f1 - r1 + 0.12, 0.1, 1.6, paint, (r1 + f1) / 2, s.roof + 0.05, 0);
   for (const z of [-0.79, 0.79]) box(body, 0.1, s.roof - base, 0.05, paint, (r1 + f1) / 2 - 0.2, (s.roof + base) / 2, z);
 
