@@ -21,6 +21,7 @@ Le premier APK produit est un APK debug destiné aux essais. Une version de publ
 
 ## Contenu
 - Vingt voitures personnalisables avec feux stop réactifs, rétroviseurs, prises d'air et freins détaillés ; huit circuits 3D, asphalte texturé, rochers instanciés et tribunes.
+- Trois profils graphiques sélectionnables : Éco (résolution réduite sans ombres), Normal et Ultra (résolution supérieure avec ombres).
 - Cinq ambiances météo (sec, pluie animée, brume, nuit et cycle jour/nuit), avec projecteurs avant et asphalte brillant sous la pluie.
 - Cinq angles de caméra, dont une vue cockpit avec tableau de bord.
 - Garage, carrière, rival tandem, score des juges, améliorations et classements locaux.
