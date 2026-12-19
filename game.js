@@ -175,23 +175,32 @@ function initAudio() {
   if (audio) { audio.ctx.resume(); return; }
   try {
     const ctx = new AudioContext();
-    const engine = ctx.createOscillator(), sub = ctx.createOscillator(), eg = ctx.createGain(), lp = ctx.createBiquadFilter();
-    engine.type = 'sawtooth'; sub.type = 'square'; lp.type = 'lowpass'; lp.frequency.value = 800; eg.gain.value = 0;
-    engine.connect(lp); sub.connect(lp); lp.connect(eg).connect(ctx.destination); engine.start(); sub.start();
+    const engine = ctx.createOscillator(), sub = ctx.createOscillator(), harmonic = ctx.createOscillator(), turbo = ctx.createOscillator();
+    const eg = ctx.createGain(), lp = ctx.createBiquadFilter(), hg = ctx.createGain(), tg = ctx.createGain(), tlp = ctx.createBiquadFilter();
+    engine.type = 'sawtooth'; sub.type = 'square'; harmonic.type = 'triangle'; turbo.type = 'sine';
+    lp.type = 'lowpass'; lp.frequency.value = 800; eg.gain.value = 0;
+    hg.gain.value = 0.0; tlp.type = 'bandpass'; tlp.frequency.value = 2400; tlp.Q.value = 2; tg.gain.value = 0;
+    engine.connect(lp); sub.connect(lp); lp.connect(eg).connect(ctx.destination);
+    harmonic.connect(hg).connect(ctx.destination); turbo.connect(tlp).connect(tg).connect(ctx.destination);
+    engine.start(); sub.start(); harmonic.start(); turbo.start();
     const buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const noise = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain();
     noise.buffer = buf; noise.loop = true; bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 6; ng.gain.value = 0;
     noise.connect(bp).connect(ng).connect(ctx.destination); noise.start();
-    audio = { ctx, engine, sub, eg, ng };
+    audio = { ctx, engine, sub, eg, ng, harmonic, hg, turbo, tg };
   } catch (e) {}
 }
-function sound(rpm, on, screech) {
+function sound(rpm, on, screech, boost = false) {
   if (!audio) return;
   const t = audio.ctx.currentTime, f = 50 + rpm * 160;
   audio.engine.frequency.setTargetAtTime(f, t, 0.04);
   audio.sub.frequency.setTargetAtTime(f / 2, t, 0.04);
+  audio.harmonic.frequency.setTargetAtTime(f * 2.01, t, 0.05);
+  audio.turbo.frequency.setTargetAtTime(650 + rpm * 1900, t, 0.03);
   audio.eg.gain.setTargetAtTime(on ? 0.05 : 0, t, 0.08);
+  audio.hg.gain.setTargetAtTime(on ? 0.012 + rpm * 0.012 : 0, t, 0.08);
+  audio.tg.gain.setTargetAtTime(boost && on ? 0.018 : 0, t, 0.035);
   audio.ng.gain.setTargetAtTime(screech, t, 0.08);
 }
 
@@ -470,7 +479,7 @@ function update(dt) {
   const gearRatio = Math.min(1, ratio * 6 / Math.max(1, car.gear));
   car.rpm = Math.min(1, 0.2 + gearRatio * 0.68 + (gas && sliding ? 0.12 : 0));
   if (car.gear > prev) window.lib.haptics.play({ intensity: 0.4, sharpness: 0.4 });
-  sound(car.rpm, true, sliding ? 0.09 : 0);
+  sound(car.rpm, true, sliding ? 0.09 : 0, boost && gas && nitro > 0);
   follow3d(speed, dt);
   flashT -= dt;
   if (!sel.practice && !sel.timeTrial) { time -= dt; if (time <= 0) finish(); }
