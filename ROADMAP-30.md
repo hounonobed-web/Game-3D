@@ -5,7 +5,7 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 ## Graphismes et ambiance
 1. **Rendu 3D amélioré** — En cours : matériaux physiques, vitres, éclairage et ombres.
 2. **Vue cockpit** — Base en place : cinquième caméra rapprochée et éléments d'habitacle ; cadrage et lisibilité à tester sur appareil.
-3. **Météo dynamique** — En cours : quatre ambiances, pluie animée, brume et éclairage adapté ; adhérence sur chaussée mouillée à ajouter.
+3. **Météo dynamique** — En cours : pluie animée, brume, nuit et cycle jour/nuit ; projecteurs avant activés en conditions nocturnes, adhérence sur chaussée mouillée à affiner.
 4. **Cycle jour/nuit** — En place : cinquième météo avec transition jour/nuit pendant la course ; vitesse du cycle et éclairage à affiner.
 5. **Environnements vivants** — En cours : huit circuits et huit thèmes ; animations et détails interactifs à enrichir.
 6. **Effets de fumée** — Base en place : fumée et traces de pneus ; particules et densité à optimiser.
@@ -34,7 +34,7 @@ Ce document suit les 30 chantiers du projet. « En place » signifie que la base
 23. **Entraînement** — En place : roulage libre sans compte à rebours, avec score et possibilité de quitter via pause.
 24. **Tandem** — Base en place : rival IA et score de proximité ; IA à perfectionner.
 25. **Défis quotidiens** — Base en place : bonus quotidien ; objectifs variés à ajouter.
-26. **Contre-la-montre** — Base jouable ajoutée : trois tours, chronomètre, meilleur tour et record total par circuit ; validation du franchissement de ligne à effectuer en jeu.
+26. **Contre-la-montre** — Base jouable ajoutée : trois tours, chronomètre, meilleur tour de session et record total par circuit ; validation du franchissement de ligne à effectuer en jeu.
 
 ## Immersion, qualité et publication
 27. **Audio moteur et pneus** — Base en place : moteur synthétisé et crissement ; sons dédiés à ajouter.
