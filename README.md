@@ -20,19 +20,13 @@ cd android && ./gradlew assembleDebug
 Le premier APK produit est un APK debug destiné aux essais. Une version de publication nécessite une signature Android dédiée.
 
 ## Contenu
-- Douze voitures personnalisables et huit circuits 3D.
+- Vingt voitures personnalisables et huit circuits 3D.
 - Cinq ambiances météo (sec, pluie animée, brume, nuit et cycle jour/nuit) avec éclairage et brouillard adaptés.
 - Quatre angles de caméra, dont une poursuite basse.
 - Garage, carrière, rival tandem, score des juges, améliorations et classements locaux.
 - Commandes tactiles et clavier, français / anglais.
 - Sauvegarde locale sur l'appareil.
-
-
-## Conduite avancée (mise à jour)
-- Boîte automatique ou manuelle sélectionnable avant la course ; commandes tactiles de passage de rapports et touches Q/E sur clavier.
-- Mouvement visuel de caisse lié à l'angle de braquage et à la vitesse.
-
 - Modes hors ligne : carrière, entraînement libre et championnat de cinq manches.
-- Boîte automatique ou manuelle, avec commandes tactiles de changement de rapport.
+- Boîte automatique ou manuelle, avec commandes tactiles de changement de rapport et touches Q/E au clavier.
 - Dégâts après sortie de piste, perte de puissance et réparations payantes au garage.
-- Exploits de carrière supplémentaires et progression persistante.
+- Cycle jour/nuit dynamique et exploits de carrière supplémentaires.
