@@ -20,7 +20,9 @@ cd android && ./gradlew assembleDebug
 Le premier APK produit est un APK debug destiné aux essais. Une version de publication nécessite une signature Android dédiée.
 
 ## Contenu
-- Six voitures personnalisables et cinq circuits 3D.
+- Nine voitures personnalisables et huit circuits 3D.
+- Quatre ambiances météo (sec, pluie animée, brume, nuit) avec éclairage et brouillard adaptés.
+- Quatre angles de caméra, dont une poursuite basse.
 - Garage, carrière, rival tandem, score des juges, améliorations et classements locaux.
 - Commandes tactiles et clavier, français / anglais.
 - Sauvegarde locale sur l'appareil.
