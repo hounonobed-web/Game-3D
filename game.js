@@ -20,8 +20,11 @@ const WEATHER = [
   { name: 'SEC', sky: null, fog: null, fogNear: 100, fogFar: 340, sun: 1, hemi: 1, exposure: 1.12 },
   { name: 'PLUIE', sky: '#526579', fog: '#64748b', fogNear: 24, fogFar: 190, sun: 0.62, hemi: 0.8, exposure: 0.92 },
   { name: 'BRUME', sky: '#a8b4bd', fog: '#a8b4bd', fogNear: 8, fogFar: 105, sun: 0.85, hemi: 1.1, exposure: 1.02 },
-  { name: 'NUIT', sky: '#070b20', fog: '#111827', fogNear: 35, fogFar: 220, sun: 0.32, hemi: 0.5, exposure: 0.78 }
+  { name: 'NUIT', sky: '#070b20', fog: '#111827', fogNear: 35, fogFar: 220, sun: 0.32, hemi: 0.5, exposure: 0.78 },
+  { name: 'CYCLE', sky: '#87ceeb', fog: '#87ceeb', fogNear: 80, fogFar: 300, sun: 1, hemi: 1, exposure: 1.1, cycle: true }
 ];
+const CYCLE_DAY = new THREE.Color('#87ceeb'), CYCLE_NIGHT = new THREE.Color('#080d22'), CYCLE_FOG_DAY = new THREE.Color('#a7c6d8'), CYCLE_FOG_NIGHT = new THREE.Color('#182238');
+let cycleTime = 0;
 
 let cfg, mode, state = 'menu';
 let sel = { lang: 'fr', car: 0, color: 0, rim: 0, wing: 1, livery: 1, wide: false, fume: 0, track: 0, tandem: true, difficulty: 0, view: 0, weather: 0, manual: false, practice: false, championship: false, champRound: 0, champPoints: 0, damage: 0, cash: 500, owned: [0], up: { moteur: 0, angle: 0, pneus: 0 }, best: [0, 0, 0, 0, 0], races: 0, level: 1, totalScore: 0, totalDrift: 0, achievements: [], bestRank: 'D' };
@@ -202,7 +205,7 @@ function startRace() {
   rival = { u: 14, x: path[14].x, z: path[14].z, a: path[14].a, ang: 0 };
   other.visible = sel.tandem;
   stats = { angle: 0, speed: 0, chain: 0, drift: 0, tandem: 0 };
-  camA = a.a; score = 0; combo = 0; mult = 1; grace = 0; flashT = 0; near2 = false; shake = 0;
+  camA = a.a; cycleTime = 0; score = 0; combo = 0; mult = 1; grace = 0; flashT = 0; near2 = false; shake = 0;
   time = cfg.duration * (sel.difficulty ? 0.78 : 1); wait = 3; nitro = 100; state = 'play';
   pose(mine, car.x, car.z, car.a, 0, 0, 0); pose(other, rival.x, rival.z, rival.a, 0, 0, 0);
   save();
@@ -311,6 +314,15 @@ function update(dt) {
     sound(held('gas') || keys.ArrowUp ? 0.8 : 0.1, true, 0);
     follow3d(0, dt);
     return;
+  }
+  cycleTime += dt;
+  if ((sel.weather || 0) === 4) {
+    const daylight = (Math.sin((cycleTime / 180) * Math.PI * 2 - Math.PI / 2) + 1) / 2;
+    scene.background.copy(CYCLE_NIGHT).lerp(CYCLE_DAY, daylight);
+    scene.fog.color.copy(CYCLE_FOG_NIGHT).lerp(CYCLE_FOG_DAY, daylight);
+    sun.intensity = 0.35 + daylight * 1.35;
+    hemi.intensity = 0.55 + daylight * 1.05;
+    renderer.toneMappingExposure = 0.82 + daylight * 0.3;
   }
   const s = CARS[sel.car], up = sel.up;
   const condition = Math.max(0.55, 1 - (car.damage || 0) * 0.004);
@@ -453,7 +465,7 @@ const EN = {
   'Série': 'Stock', 'Gros turbo': 'Big turbo', 'Swap 6 cyl.': '6-cyl swap', 'Rue': 'Street', 'Compétition': 'Competition',
   'MAIN': 'E-BRAKE', 'FREIN': 'BRAKE', 'GAZ': 'GAS', 'PARTEZ !': 'GO!', 'COMBO PERDU': 'COMBO LOST', 'CORDE +300': 'CLIP +300', 'TANDEM x2': 'TANDEM x2',
   'NOTE DES JUGES': 'JUDGES SCORE', 'Angle': 'Angle', 'Fluidité': 'Flow', 'Proximité': 'Proximity',
-  'Difficulté': 'Difficulty', 'Classique': 'Classic', 'Expert': 'Expert', 'Circuit': 'Track', 'BOÎTE : AUTO': 'GEARBOX: AUTO', 'BOÎTE : MANUELLE': 'GEARBOX: MANUAL', 'MODE : CARRIÈRE': 'MODE: CAREER', 'MODE : ENTRAÎNEMENT': 'MODE: PRACTICE', 'CHAMPIONNAT : OFF': 'CHAMPIONSHIP: OFF', 'CHAMPIONNAT : ON': 'CHAMPIONSHIP: ON', 'DÉGÂTS': 'DAMAGE', 'RÉPARER ': 'REPAIR ', 'MÉTÉO : SEC': 'WEATHER: CLEAR', 'MÉTÉO : PLUIE': 'WEATHER: RAIN', 'MÉTÉO : BRUME': 'WEATHER: FOG', 'MÉTÉO : NUIT': 'WEATHER: NIGHT',
+  'Difficulté': 'Difficulty', 'Classique': 'Classic', 'Expert': 'Expert', 'Circuit': 'Track', 'BOÎTE : AUTO': 'GEARBOX: AUTO', 'BOÎTE : MANUELLE': 'GEARBOX: MANUAL', 'MODE : CARRIÈRE': 'MODE: CAREER', 'MODE : ENTRAÎNEMENT': 'MODE: PRACTICE', 'CHAMPIONNAT : OFF': 'CHAMPIONSHIP: OFF', 'CHAMPIONNAT : ON': 'CHAMPIONSHIP: ON', 'DÉGÂTS': 'DAMAGE', 'RÉPARER ': 'REPAIR ', 'MÉTÉO : SEC': 'WEATHER: CLEAR', 'MÉTÉO : PLUIE': 'WEATHER: RAIN', 'MÉTÉO : BRUME': 'WEATHER: FOG', 'MÉTÉO : NUIT': 'WEATHER: NIGHT', 'MÉTÉO : JOUR/NUIT': 'WEATHER: DAY/NIGHT',
   'ACHETER ': 'BUY ', 'Record': 'Best', 'Réglages': 'Settings', 'Durée (s)': 'Duration (s)',
   'Largeur de route': 'Road width', 'Tandem': 'Tandem', 'Solo': 'Solo', 'MAX': 'MAX',
   'Moteur : ': 'Engine: ', 'Kit angle : ': 'Angle kit: ', 'Pneus : ': 'Tires: ',
@@ -581,7 +593,7 @@ function drawMenu() {
       else say(sel.lang === 'en' ? 'NOT ENOUGH COINS' : 'PAS ASSEZ DE PIÈCES');
     });
   }
-  btn('weather', 210, 445, 300, 68, (sel.lang === 'en' ? 'WEATHER: ' : 'MÉTÉO : ') + (sel.lang === 'en' ? ['CLEAR','RAIN','FOG','NIGHT'][sel.weather || 0] : ['SEC','PLUIE','BRUME','NUIT'][sel.weather || 0]), '#0f766e', 27, () => { sel.weather = ((sel.weather || 0) + 1) % WEATHER.length; buildWorld(); save(); });
+  btn('weather', 210, 445, 300, 68, (sel.lang === 'en' ? 'WEATHER: ' : 'MÉTÉO : ') + (sel.lang === 'en' ? ['CLEAR','RAIN','FOG','NIGHT','DAY/NIGHT'][sel.weather || 0] : ['SEC','PLUIE','BRUME','NUIT','JOUR/NUIT'][sel.weather || 0]), '#0f766e', 27, () => { sel.weather = ((sel.weather || 0) + 1) % WEATHER.length; buildWorld(); save(); });
   const owned = sel.owned.includes(sel.car), spec = CARS[sel.car];
   btn('prev', 30, 800, 100, 100, '◀', DARK, 40, change(() => sel.car = (sel.car + CARS.length - 1) % CARS.length));
   btn('next', 590, 800, 100, 100, '▶', DARK, 40, change(() => sel.car = (sel.car + 1) % CARS.length));
