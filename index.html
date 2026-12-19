@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#080d18">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Roi du Drift</title>
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d18;touch-action:none}
+    body{display:flex;align-items:center;justify-content:center}
+    #game{position:relative;width:min(100vw,56.25vh);height:min(177.7778vw,100vh);overflow:hidden;background:#080d18}
+    canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+    #h{z-index:2}
+    #c{z-index:1}
+  </style>
+</head>
+<body>
+  <main id="game" aria-label="Roi du Drift">
+    <canvas id="c" width="720" height="1280"></canvas>
+    <canvas id="h" width="720" height="1280"></canvas>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
